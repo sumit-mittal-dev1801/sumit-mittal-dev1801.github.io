@@ -66,6 +66,8 @@ const nextAfterCredits = nextCardOf(CREDITS_CARD.id);
     list-style: none;
     overflow-x: auto;
     overflow-y: hidden;
+    /* At either end, a sideways swipe stops here instead of triggering browser back/forward. */
+    overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scroll-padding-inline: var(--gutter);
     scrollbar-width: thin;

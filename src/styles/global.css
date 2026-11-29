@@ -46,6 +46,8 @@ html {
 html,
 body {
   height: 100%;
+  /* The page never scrolls, so swipes on it should never become back/forward navigation. */
+  overscroll-behavior: none;
 }
 
 body {
