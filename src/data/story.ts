@@ -12,7 +12,7 @@ export interface Movie {
   id: string;
   title: string;
   description: string;
-  cast: string[];
+  props: string[];
   reviews: Review[];
   reshoot: string;
   audience: { count: string; label: string };
@@ -33,7 +33,7 @@ export interface Original {
   status: string;
   title: string;
   description: string;
-  cast: string[];
+  props: string[];
   href?: string;
 }
 
@@ -51,17 +51,18 @@ export const profile = {
   email: 'sumitmittal1801@gmail.com',
   // Empty links are hidden until a real URL is added.
   links: {
-    linkedin: '',
+    linkedin: 'https://www.linkedin.com/in/sumit-mittal18012000/',
     github: '',
   },
   filmSchool: 'IIT (BHU) Varanasi · B.Tech, Chemical Engineering · 2018–2022 · 9.19/10',
   posterTagline: 'He traded chemical reactors for React.',
   role: 'Software Development Engineer',
   experience: '4 years · 2 production houses',
-  // From the resume: "proficient in" are leading roles, "familiar with" are supporting roles.
-  skills: {
-    leading: ['JavaScript', 'TypeScript', 'React', 'Remix', 'Tailwind', 'Zustand', 'Vite', 'Vitest', 'Puppeteer', 'Playwright'],
-    supporting: ['C++', 'PHP', 'Node.js', 'Astro', 'Express', 'NestJS', 'Redux', 'Docker', 'Mastra', 'OpenRouter'],
+  // From the resume. Film sets call the detailed props used in close-ups "hero props";
+  // "proficient in" maps to those, "familiar with" to background props.
+  props: {
+    hero: ['JavaScript', 'TypeScript', 'React', 'Remix', 'Tailwind', 'Zustand', 'Vite', 'Vitest', 'Puppeteer', 'Playwright'],
+    background: ['C++', 'PHP', 'Node.js', 'Astro', 'Express', 'NestJS', 'Redux', 'Docker', 'Mastra', 'OpenRouter'],
   },
 };
 
@@ -79,7 +80,24 @@ export const productionHouses: ProductionHouse[] = [
         title: 'WriterAI',
         description:
           'For people who know what they want to say but not how to start or keep going. An AI writing workspace that helps you brainstorm, continue a draft, rewrite in your brand voice and publish to LinkedIn or Contentstack, with your team alongside.',
-        cast: ['React', 'TypeScript', 'Slate', 'React Profiler', 'Mastra', 'Vitest'],
+        props: [
+          'React',
+          'TypeScript',
+          'Vite',
+          'Slate (Plate)',
+          'Zustand',
+          'Tailwind CSS',
+          'React Router',
+          'React Profiler',
+          'Mastra',
+          'OpenRouter',
+          'NestJS',
+          'MongoDB',
+          'Redis',
+          'Vitest',
+          'React Testing Library',
+          'Playwright',
+        ],
         reviews: [
           { stars: 1, quote: 'Long documents crawl. Typing lags behind my fingers.' },
           { stars: 1, quote: 'The page went unresponsive halfway through a long draft.' },
@@ -99,7 +117,23 @@ export const productionHouses: ProductionHouse[] = [
         title: 'Pulsar',
         description:
           'For brands that want to know how they show up when buyers ask AI. Pulsar tracks how often and how favourably ChatGPT, Gemini, Perplexity and Claude mention a brand against its competitors, alongside Lighthouse audits of the site itself.',
-        cast: ['React', 'TypeScript', 'Perplexity Sonar', 'Web Workers'],
+        props: [
+          'React',
+          'TypeScript',
+          'Vite',
+          'Zustand',
+          'Tailwind CSS',
+          'React Router',
+          'Recharts',
+          'Web Workers',
+          'NestJS',
+          'MongoDB',
+          'Mastra',
+          'Perplexity Sonar',
+          'PageSpeed Insights',
+          'Vitest',
+          'React Testing Library',
+        ],
         reviews: [
           { stars: 1, quote: 'My monitor failed again. The site wasn’t even reachable.' },
           { stars: 2, quote: 'So many numbers. Which one am I meant to look at?' },
@@ -119,7 +153,7 @@ export const productionHouses: ProductionHouse[] = [
         title: 'AI & Dev Automation',
         description:
           'For an engineering team buried in handoffs. A set of AI workflows that turn a Jira ticket into a ready pull request, check their own UI changes, and gather customer feedback from Slack.',
-        cast: ['Claude', 'Claude Artifacts', 'Jira', 'Slack'],
+        props: ['Claude', 'Claude Artifacts', 'Claude routines', 'Jira', 'Slack'],
         reviews: [
           { stars: 1, quote: 'Half my morning goes into setting up a ticket.' },
           { stars: 2, quote: 'I check every UI change by hand.' },
@@ -148,7 +182,18 @@ export const productionHouses: ProductionHouse[] = [
         title: 'Project Apex',
         description:
           'For sales and support teams who spend their day on calls. The next-gen UI for JustCall and SalesDialer, rebuilt on one shared component library.',
-        cast: ['TypeScript', 'Remix', 'Zustand', 'Tailwind', 'Vite', 'Vitest', 'React Testing Library', 'Playwright'],
+        props: [
+          'React',
+          'TypeScript',
+          'Remix',
+          'Zustand',
+          'Tailwind CSS',
+          'Vite',
+          'REST APIs',
+          'Vitest',
+          'React Testing Library',
+          'Playwright',
+        ],
         reviews: [
           { stars: 2, quote: 'Every screen looks a little different.' },
           { stars: 2, quote: 'Two products, two ways of doing the same thing.' },
@@ -166,7 +211,7 @@ export const productionHouses: ProductionHouse[] = [
         title: 'The Zoom Bot',
         description:
           'For anyone who can’t take notes and run a call at the same time. A bot that joins your Zoom meeting and records the call and screen activity for you.',
-        cast: ['Puppeteer'],
+        props: ['Puppeteer', 'Node.js', 'Zoom'],
         reviews: [
           { stars: 1, quote: 'I can’t take notes and run the call at the same time.' },
           { stars: 2, quote: 'I always forget to hit record.' },
@@ -186,7 +231,7 @@ export const originals: Original[] = [
     title: 'What does this mean?',
     description:
       'For readers who hit a phrase they don’t understand and don’t want to leave the page. A browser extension that explains highlighted text using the page around it, with follow-up chat.',
-    cast: ['React', 'TypeScript', 'WXT', 'NestJS', 'Gemini'],
+    props: ['React', 'TypeScript', 'WXT', 'Browser Extension APIs', 'NestJS', 'Gemini'],
   },
   {
     id: 'my-story',
@@ -194,7 +239,26 @@ export const originals: Original[] = [
     title: 'My Story',
     description:
       'For anyone who wants to know who I am and what I’ve built. This portfolio, told as a movie and co-written with Claude.',
-    cast: ['Astro', 'Claude'],
+    props: ['Astro', 'TypeScript', 'CSS', 'View Transitions API', 'Claude'],
+  },
+  {
+    id: 'billmerge',
+    status: 'Coming soon',
+    title: 'BillMerge',
+    description:
+      'One expense, several bills, but Splitwise only lets you attach a single image. BillMerge merges all the bills into one clean image you can attach: Gemini reads the products and prices from each photo, you review them, and it lays everything out with one total.',
+    props: [
+      'React Native',
+      'Expo',
+      'TypeScript',
+      'Node.js',
+      'Zod',
+      'Gemini',
+      'ML Kit OCR',
+      'Tesseract.js',
+      'Vitest',
+      'Splitwise',
+    ],
   },
 ];
 

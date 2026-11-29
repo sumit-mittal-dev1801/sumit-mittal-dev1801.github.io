@@ -1,0 +1,106 @@
+---
+import { groupPropsByDepartment } from '../utils/props';
+
+interface Props {
+  props: string[];
+  label: string;
+}
+
+const { props, label } = Astro.props;
+
+const groupedProps = groupPropsByDepartment(props);
+---
+
+<section class="props" aria-label={label}>
+  <p class="label label--accent props__title">Props department</p>
+  <dl class="props__list">
+    {
+      groupedProps.map((department) => (
+        <div class="props__row">
+          <dt class="props__department">
+            <span class="props__name">{department.label}</span>
+            <span class="props__hint">{department.hint}</span>
+          </dt>
+          <dd class="props__items">
+            <ul>
+              {department.props.map((prop) => (
+                <li>{prop}</li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  .props {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .props__title {
+    font-size: 11px;
+  }
+
+  .props__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .props__row {
+    display: grid;
+    grid-template-columns: minmax(130px, 170px) 1fr;
+    gap: var(--space-2) var(--space-4);
+    align-items: start;
+  }
+
+  .props__department {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 3px;
+  }
+
+  .props__name {
+    font-family: var(--font-label);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-text);
+  }
+
+  .props__hint {
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+
+  .props__items {
+    margin: 0;
+  }
+
+  .props__items ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .props__items li {
+    padding: 3px 9px;
+    border: 1px solid var(--color-border);
+    font-size: 13px;
+    color: var(--color-text-soft);
+  }
+
+  @media (max-width: 480px) {
+    .props__row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

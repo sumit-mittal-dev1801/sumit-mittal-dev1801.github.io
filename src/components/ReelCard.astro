@@ -69,13 +69,19 @@ const detailsId = `${id}-details`;
     overscroll-behavior-y: contain;
     padding: clamp(24px, 4vw, 40px);
     border: 1px solid var(--color-border);
-    background: var(--color-surface);
+    background: var(--color-surface-raised);
+    box-shadow: var(--shadow-card);
     cursor: pointer;
-    transition: border-color 0.2s ease;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.25s ease,
+      transform 0.25s ease;
   }
 
-  .reel-card__inner:hover {
+  .reel-card:not(.is-active) .reel-card__inner:hover {
     border-color: var(--color-text-muted);
+    box-shadow: var(--shadow-card-raised);
+    transform: translateY(-4px);
   }
 
   .reel-card__header {
@@ -157,6 +163,7 @@ const detailsId = `${id}-details`;
   }
 
   .reel-card.is-active .reel-card__inner {
+    box-shadow: var(--shadow-card-raised);
     border-color: var(--color-accent);
     cursor: auto;
   }
@@ -176,6 +183,10 @@ const detailsId = `${id}-details`;
   @media (prefers-reduced-motion: reduce) {
     .reel-card__inner {
       transition: none;
+    }
+
+    .reel-card:not(.is-active) .reel-card__inner:hover {
+      transform: none;
     }
   }
 </style>

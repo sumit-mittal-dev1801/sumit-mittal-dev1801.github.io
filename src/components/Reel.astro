@@ -1,18 +1,19 @@
 ---
-import { originals, productionHouses } from '../data/story';
+import { productionHouses } from '../data/story';
 import AboutReelCard from './AboutReelCard.astro';
 import HouseReelCard from './HouseReelCard.astro';
-import OriginalReelCard from './OriginalReelCard.astro';
+import OriginalsReelCard from './OriginalsReelCard.astro';
 import CreditsReelCard from './CreditsReelCard.astro';
 
 const ABOUT_CARD = { id: 'about', title: 'About me' };
+const ORIGINALS_CARD = { id: 'originals', title: 'Original Creations' };
 const CREDITS_CARD = { id: 'credits', title: 'End credits' };
 
 // The order of every card in the carousel; Next on the last card wraps back to the first.
 const cardOrder = [
   ABOUT_CARD,
   ...productionHouses.map(({ id, title }) => ({ id, title })),
-  ...originals.map(({ id, title }) => ({ id, title })),
+  ORIGINALS_CARD,
   CREDITS_CARD,
 ];
 
@@ -22,6 +23,7 @@ const nextCardOf = (id: string) => {
 };
 
 const nextAfterAbout = nextCardOf(ABOUT_CARD.id);
+const nextAfterOriginals = nextCardOf(ORIGINALS_CARD.id);
 const nextAfterCredits = nextCardOf(CREDITS_CARD.id);
 ---
 
@@ -34,12 +36,12 @@ const nextAfterCredits = nextCardOf(CREDITS_CARD.id);
         return <HouseReelCard house={house} nextId={next.id} nextTitle={next.title} />;
       })
     }
-    {
-      originals.map((original) => {
-        const next = nextCardOf(original.id);
-        return <OriginalReelCard original={original} nextId={next.id} nextTitle={next.title} />;
-      })
-    }
+    <OriginalsReelCard
+      id={ORIGINALS_CARD.id}
+      title={ORIGINALS_CARD.title}
+      nextId={nextAfterOriginals.id}
+      nextTitle={nextAfterOriginals.title}
+    />
     <CreditsReelCard nextId={nextAfterCredits.id} nextTitle={nextAfterCredits.title} />
   </ul>
 </section>
@@ -62,7 +64,8 @@ const nextAfterCredits = nextCardOf(CREDITS_CARD.id);
     gap: var(--space-5);
     height: 100%;
     margin: 0;
-    padding: var(--space-5) var(--gutter);
+    /* Extra room above and below so the hover lift and the shadows aren't clipped by the scroll area. */
+    padding: var(--space-5) var(--gutter) var(--space-6);
     list-style: none;
     overflow-x: auto;
     overflow-y: hidden;

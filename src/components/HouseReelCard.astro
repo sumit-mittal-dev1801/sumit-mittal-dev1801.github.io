@@ -1,5 +1,5 @@
 ---
-import { endCredits, profile, type ProductionHouse } from '../data/story';
+import { endCredits, type ProductionHouse } from '../data/story';
 import { getCrewSummary } from '../utils/credits';
 import ReelCard from './ReelCard.astro';
 import MovieCard from './MovieCard.astro';
@@ -20,7 +20,7 @@ const coStarLabel = `${crew.coStarCount} ${crew.coStarCount === 1 ? 'co-star' : 
 
 <ReelCard id={house.id} kicker={kicker} title={house.title} nextId={nextId} nextTitle={nextTitle}>
   <Fragment slot="summary">
-    <p class="house__role">Starring {profile.name} as {house.role}</p>
+    <p class="house__role">Me starring as {house.role}</p>
     <p class="house__logline">{house.logline}</p>
     <ul class="house__movie-list" aria-label={`Movies from ${house.title}`}>
       {house.movies.map((movie) => <li>{movie.title}</li>)}

@@ -1,5 +1,6 @@
 ---
 import type { Movie } from '../data/story';
+import PropsList from './PropsList.astro';
 
 interface Props {
   movie: Movie;
@@ -10,7 +11,6 @@ const { movie, number } = Astro.props;
 
 const MAX_STARS = 5;
 const movieNumber = String(number).padStart(2, '0');
-const castList = movie.cast.join(', ');
 const renderedReviews = movie.reviews.map((review) => ({
   ...review,
   starText: '★'.repeat(review.stars) + '☆'.repeat(MAX_STARS - review.stars),
@@ -23,8 +23,9 @@ const renderedReviews = movie.reviews.map((review) => ({
     <p class="label">Movie {movieNumber}</p>
     <h4 class="movie__title">{movie.title}</h4>
     <p class="movie__description">{movie.description}</p>
-    <p class="movie__cast"><span class="label label--accent">Cast</span> {castList}</p>
   </div>
+
+  <PropsList props={movie.props} label={`${movie.title} props`} />
 
   <div class="movie__story">
     <section class="movie__panel" aria-label={`${movie.title} first reviews`}>
@@ -105,14 +106,6 @@ const renderedReviews = movie.reviews.map((review) => ({
     color: var(--color-text-soft);
   }
 
-  .movie__cast {
-    font-size: 14px;
-    color: var(--color-text-muted);
-  }
-
-  .movie__cast .label {
-    margin-right: var(--space-2);
-  }
 
   .movie__story {
     display: grid;

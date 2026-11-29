@@ -1,7 +1,7 @@
 ---
 import { productionHouses, profile, sequel } from '../data/story';
+import { getContactLinks } from '../utils/contacts';
 import ReelCard from './ReelCard.astro';
-import Clapperboard from './Clapperboard.astro';
 
 interface Props {
   nextId: string;
@@ -11,11 +11,7 @@ interface Props {
 const { nextId, nextTitle } = Astro.props;
 
 const studioNames = productionHouses.map((house) => house.title).join(' · ');
-const contactLinks = [
-  { label: 'Email', value: profile.email, href: `mailto:${profile.email}`, isExternal: false },
-  { label: 'LinkedIn', value: 'LinkedIn profile', href: profile.links.linkedin, isExternal: true },
-  { label: 'GitHub', value: 'GitHub profile', href: profile.links.github, isExternal: true },
-].filter((link) => link.href !== '');
+const contactLinks = getContactLinks(profile);
 ---
 
 <ReelCard id="about" kicker="Introducing · The lead" title={profile.name} nextId={nextId} nextTitle={nextTitle}>
@@ -26,10 +22,6 @@ const contactLinks = [
       Starring as <b>{profile.role}</b>
       <span aria-hidden="true"> · </span>
       {profile.experience}
-    </p>
-    <p class="poster__agent">
-      <span class="label">Agent</span>
-      <a href={`mailto:${profile.email}`}>{profile.email}</a>
     </p>
   </Fragment>
 
@@ -48,15 +40,17 @@ const contactLinks = [
       <dd>{profile.experience}: {studioNames}</dd>
     </div>
     <div class="sheet__row">
-      <dt class="label">Leading roles</dt>
+      <dt class="label">Hero props</dt>
       <dd>
-        <ul class="sheet__chips">{profile.skills.leading.map((skill) => <li>{skill}</li>)}</ul>
+        <p class="sheet__caption">Used up close, in every scene</p>
+        <ul class="sheet__chips">{profile.props.hero.map((tool) => <li>{tool}</li>)}</ul>
       </dd>
     </div>
     <div class="sheet__row">
-      <dt class="label">Supporting roles</dt>
+      <dt class="label">Background props</dt>
       <dd>
-        <ul class="sheet__chips sheet__chips--quiet">{profile.skills.supporting.map((skill) => <li>{skill}</li>)}</ul>
+        <p class="sheet__caption">On set and ready when a scene needs them</p>
+        <ul class="sheet__chips sheet__chips--quiet">{profile.props.background.map((tool) => <li>{tool}</li>)}</ul>
       </dd>
     </div>
     <div class="sheet__row">
@@ -87,10 +81,6 @@ const contactLinks = [
       </dd>
     </div>
   </dl>
-
-  <div class="sheet__slate">
-    <Clapperboard />
-  </div>
 </ReelCard>
 
 <style>
@@ -125,19 +115,6 @@ const contactLinks = [
     color: var(--color-text);
   }
 
-  .poster__agent {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    font-family: var(--font-display);
-    font-size: 18px;
-    overflow-wrap: anywhere;
-  }
-
-  .poster__agent .label {
-    font-size: 11px;
-  }
-
   .sheet__heading {
     padding-top: var(--space-5);
     border-top: 1px solid var(--color-border);
@@ -167,6 +144,15 @@ const contactLinks = [
   .sheet__row dd {
     margin: 0;
     font-size: 16px;
+    color: var(--color-text-soft);
+  }
+
+  /* Sans-serif and brighter than the muted labels so the short caption stays readable at small size. */
+  .sheet__caption {
+    margin-bottom: var(--space-3);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.5;
     color: var(--color-text-soft);
   }
 
@@ -203,10 +189,6 @@ const contactLinks = [
     font-family: var(--font-display);
     font-size: 22px;
     color: var(--color-text);
-  }
-
-  .sheet__slate :global(.clapper) {
-    margin-top: 56px;
   }
 
   @media (max-width: 560px) {

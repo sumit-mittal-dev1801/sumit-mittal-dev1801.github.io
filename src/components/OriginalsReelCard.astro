@@ -1,0 +1,113 @@
+---
+import { originals, profile } from '../data/story';
+import ReelCard from './ReelCard.astro';
+import PropsList from './PropsList.astro';
+
+interface Props {
+  id: string;
+  title: string;
+  nextId: string;
+  nextTitle: string;
+}
+
+const { id, title, nextId, nextTitle } = Astro.props;
+
+const countLabel = `${originals.length} ${originals.length === 1 ? 'original' : 'originals'}`;
+const kicker = `Personal projects · ${countLabel}`;
+---
+
+<ReelCard id={id} kicker={kicker} title={title} nextId={nextId} nextTitle={nextTitle}>
+  <Fragment slot="summary">
+    <p class="originals__credit">Written, produced and directed by {profile.name}</p>
+    <p class="originals__intro">The films I make on my own time, from the first idea to the final cut.</p>
+    <ul class="originals__titles" aria-label="Original titles">
+      {originals.map((original) => <li>{original.title}</li>)}
+    </ul>
+  </Fragment>
+
+  {
+    originals.map((original, index) => (
+      <article class="original">
+        <p class="label">
+          Original {String(index + 1).padStart(2, '0')} · {original.status}
+        </p>
+        <h4 class="original__title">
+          {original.href ? (
+            <a href={original.href} target="_blank" rel="noopener noreferrer">
+              {original.title}
+            </a>
+          ) : (
+            original.title
+          )}
+        </h4>
+        <p class="original__description">{original.description}</p>
+        <PropsList props={original.props} label={`${original.title} props`} />
+      </article>
+    ))
+  }
+</ReelCard>
+
+<style>
+  .originals__credit {
+    font-size: 16px;
+    color: var(--color-text-soft);
+  }
+
+  .originals__intro {
+    font-family: var(--font-display);
+    font-size: 20px;
+    line-height: 1.45;
+    color: var(--color-text-soft);
+  }
+
+  .originals__titles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .originals__titles li {
+    padding: 6px 12px;
+    border: 1px solid var(--color-border);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 16px;
+    color: var(--color-text);
+  }
+
+  .original {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-6) 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .original > .label {
+    font-size: 11px;
+  }
+
+  .original__title {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 32px;
+    line-height: 1.05;
+  }
+
+  .original__title a {
+    color: inherit;
+  }
+
+  .original__description {
+    max-width: 720px;
+    margin-bottom: var(--space-2);
+    font-family: var(--font-display);
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--color-text-soft);
+  }
+</style>
