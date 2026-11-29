@@ -1,0 +1,71 @@
+---
+import { endCredits } from '../data/story';
+import ReelCard from './ReelCard.astro';
+import EndCredits from './EndCredits.astro';
+
+interface Props {
+  nextId: string;
+  nextTitle: string;
+}
+
+const { nextId, nextTitle } = Astro.props;
+
+const groupSummaries = endCredits.map((group) => ({
+  id: group.id,
+  title: group.title,
+  peopleCount: group.credits.reduce((total, credit) => total + credit.people.length, 0),
+}));
+---
+
+<ReelCard id="credits" kicker="End credits" title="The people behind the story" nextId={nextId} nextTitle={nextTitle}>
+  <Fragment slot="summary">
+    <p class="credits-card__intro">Nobody makes a movie alone. These are the people I worked closely with.</p>
+    <ul class="credits-card__groups">
+      {
+        groupSummaries.map((group) => (
+          <li>
+            <span>{group.title}</span>
+            <span class="credits-card__count">{group.peopleCount}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </Fragment>
+
+  <EndCredits />
+</ReelCard>
+
+<style>
+  .credits-card__intro {
+    font-family: var(--font-display);
+    font-size: 20px;
+    line-height: 1.45;
+    color: var(--color-text-soft);
+  }
+
+  .credits-card__groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .credits-card__groups li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-border);
+    font-family: var(--font-label);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-text-soft);
+  }
+
+  .credits-card__count {
+    color: var(--color-accent);
+  }
+</style>

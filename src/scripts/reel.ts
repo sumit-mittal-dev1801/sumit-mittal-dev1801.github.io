@@ -24,10 +24,14 @@ function getScrollBehavior(): ScrollBehavior {
   return prefersReducedMotion() ? 'auto' : 'smooth';
 }
 
+const isTypingTarget = (element: Element | null) =>
+  element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element?.closest('[contenteditable]');
+
 export function initReel() {
+  const page = document.querySelector<HTMLElement>('[data-page]');
   const reel = document.querySelector<HTMLElement>('[data-reel]');
   const track = reel?.querySelector<HTMLElement>('[data-reel-track]');
-  if (!reel || !track) return;
+  if (!page || !reel || !track) return;
 
   const cards = Array.from(track.querySelectorAll<HTMLElement>('[data-reel-card]'));
   let activeCard: HTMLElement | null = null;
@@ -54,16 +58,19 @@ export function initReel() {
     }
     activeCard = card;
     reel?.classList.toggle('is-expanded', card !== null);
+    page?.toggleAttribute('data-reel-expanded', card !== null);
     if (card) {
       card.classList.add('is-active');
       openButtonOf(card)?.setAttribute('aria-expanded', 'true');
+      // Each opened card starts from its top, and the hidden carousel scroll is reset.
+      card.querySelector<HTMLElement>('.reel-card__inner')?.scrollTo({ top: 0 });
+      track!.scrollLeft = 0;
     }
   }
 
   async function openCard(card: HTMLElement) {
     if (card === activeCard) return;
     await animateLayoutChange(() => setActive(card));
-    reel?.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
     card.querySelector<HTMLElement>('.reel-card__title')?.focus({ preventScroll: true });
   }
 
@@ -80,7 +87,8 @@ export function initReel() {
     track!.scrollBy({ left: direction * cardWidth, behavior: getScrollBehavior() });
   }
 
-  reel.addEventListener('click', (event) => {
+  // Listens on the whole page so the top bar arrows can drive the carousel too.
+  page.addEventListener('click', (event) => {
     const target = event.target as HTMLElement;
     const actionButton = target.closest<HTMLElement>('[data-action]');
     const card = target.closest<HTMLElement>('[data-reel-card]');
@@ -97,6 +105,11 @@ export function initReel() {
         if (nextCard) runCardChange(() => openCard(nextCard));
         return;
       }
+      case 'go': {
+        const targetCard = findCard(actionButton.dataset.target);
+        if (targetCard) runCardChange(() => openCard(targetCard));
+        return;
+      }
       case 'scroll-prev':
         scrollTrack(-1);
         return;
@@ -110,6 +123,12 @@ export function initReel() {
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && activeCard) runCardChange(collapseCard);
+    if (event.key === 'Escape' && activeCard) {
+      runCardChange(collapseCard);
+      return;
+    }
+    if (activeCard || isTypingTarget(document.activeElement)) return;
+    if (event.key === 'ArrowRight') scrollTrack(1);
+    if (event.key === 'ArrowLeft') scrollTrack(-1);
   });
 }

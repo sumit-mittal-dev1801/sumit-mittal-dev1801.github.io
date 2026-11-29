@@ -20,7 +20,8 @@ const contactLinks = [
 <ReelCard id="about" kicker="About me" title={profile.name} nextId={nextId} nextTitle={nextTitle}>
   <Fragment slot="summary">
     <p class="about__tagline">{profile.tagline}</p>
-    <p class="about__hint">Contact, background and what’s coming next.</p>
+    <p class="about__email"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
+    <p class="about__hint">Open for my background, the slate and what’s coming next. Use the arrows or swipe to see my work.</p>
   </Fragment>
 
   <div class="about__grid">
@@ -67,6 +68,12 @@ const contactLinks = [
     font-size: 22px;
     line-height: 1.4;
     color: var(--color-text-soft);
+  }
+
+  .about__email {
+    font-family: var(--font-display);
+    font-size: 18px;
+    overflow-wrap: anywhere;
   }
 
   .about__hint {

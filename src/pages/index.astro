@@ -1,10 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import IntroClapper from '../components/IntroClapper.astro';
-import SiteHeader from '../components/SiteHeader.astro';
+import TopBar from '../components/TopBar.astro';
 import Reel from '../components/Reel.astro';
-import EndCredits from '../components/EndCredits.astro';
-import SiteFooter from '../components/SiteFooter.astro';
 import { profile } from '../data/story';
 
 const pageTitle = `My Story · ${profile.name}`;
@@ -13,14 +11,24 @@ const pageTitle = `My Story · ${profile.name}`;
 <BaseLayout title={pageTitle} description={profile.tagline}>
   <IntroClapper />
 
-  <div data-page>
-    <SiteHeader />
-
-    <main>
+  <div class="app" data-page>
+    <TopBar />
+    <main class="app__main">
       <Reel />
-      <EndCredits />
     </main>
-
-    <SiteFooter />
   </div>
 </BaseLayout>
+
+<style>
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .app__main {
+    flex: 1;
+    min-height: 0;
+  }
+</style>

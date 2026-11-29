@@ -45,7 +45,7 @@ const coStarLabel = `${crew.coStarCount} ${crew.coStarCount === 1 ? 'co-star' : 
         ))
       }
       {crew.coStarCount > 0 && <span class="house__crew-credit">+ {coStarLabel}</span>}
-      <a class="house__crew-more" href="#credits">Full credits</a>
+      <button class="house__crew-more" type="button" data-action="go" data-target="credits">Full credits</button>
     </p>
   </div>
 
@@ -126,7 +126,18 @@ const coStarLabel = `${crew.coStarCount} ${crew.coStarCount === 1 ? 'co-star' : 
     color: var(--color-text-muted);
   }
 
-  .house__crew-line .house__crew-more {
+  .house__crew-more {
+    padding: 0;
+    border: none;
+    background: none;
     color: var(--color-accent);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+
+  .house__crew-more:hover {
+    color: var(--color-accent-hover);
   }
 </style>
