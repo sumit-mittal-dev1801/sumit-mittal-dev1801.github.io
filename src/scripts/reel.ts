@@ -1,3 +1,5 @@
+import { initReelGestures } from './reel-gestures';
+
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 type ViewTransitionDocument = Document & {
@@ -86,6 +88,13 @@ export function initReel() {
     const cardWidth = cards[0]?.getBoundingClientRect().width ?? track!.clientWidth;
     track!.scrollBy({ left: direction * cardWidth, behavior: getScrollBehavior() });
   }
+
+  initReelGestures({
+    track,
+    isExpanded: () => activeCard !== null,
+    scrollTrack,
+    scrollBehavior: getScrollBehavior,
+  });
 
   // Listens on the whole page so the top bar arrows can drive the carousel too.
   page.addEventListener('click', (event) => {

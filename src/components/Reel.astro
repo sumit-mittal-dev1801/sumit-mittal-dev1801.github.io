@@ -72,6 +72,17 @@ const nextAfterCredits = nextCardOf(CREDITS_CARD.id);
     scrollbar-color: var(--color-border) transparent;
   }
 
+  /* Snapping would fight a mouse drag, so it pauses until the drag ends. */
+  .reel__track:global(.is-dragging) {
+    scroll-snap-type: none;
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .reel__track:global(.is-dragging) :global(.reel-card__inner) {
+    cursor: grabbing;
+  }
+
   .reel.is-expanded .reel__track {
     justify-content: center;
     overflow-x: hidden;

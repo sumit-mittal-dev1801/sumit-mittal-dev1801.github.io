@@ -9,8 +9,8 @@
   --color-accent: #e2b354;
   --color-accent-hover: #f3d08a;
 
-  --font-display: 'Bodoni Moda', Georgia, serif;
-  --font-label: 'Oswald', 'Arial Narrow', sans-serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-label: 'Inter', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
 
   --space-1: 4px;

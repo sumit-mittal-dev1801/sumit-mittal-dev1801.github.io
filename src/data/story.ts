@@ -55,6 +55,14 @@ export const profile = {
     github: '',
   },
   filmSchool: 'IIT (BHU) Varanasi · B.Tech, Chemical Engineering · 2018–2022 · 9.19/10',
+  posterTagline: 'He traded chemical reactors for React.',
+  role: 'Software Development Engineer',
+  experience: '4 years · 2 production houses',
+  // From the resume: "proficient in" are leading roles, "familiar with" are supporting roles.
+  skills: {
+    leading: ['JavaScript', 'TypeScript', 'React', 'Remix', 'Tailwind', 'Zustand', 'Vite', 'Vitest', 'Puppeteer', 'Playwright'],
+    supporting: ['C++', 'PHP', 'Node.js', 'Astro', 'Express', 'NestJS', 'Redux', 'Docker', 'Mastra', 'OpenRouter'],
+  },
 };
 
 // Audience counts are placeholders until real numbers are available.

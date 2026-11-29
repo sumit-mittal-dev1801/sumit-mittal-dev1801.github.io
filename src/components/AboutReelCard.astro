@@ -1,5 +1,5 @@
 ---
-import { profile, sequel } from '../data/story';
+import { productionHouses, profile, sequel } from '../data/story';
 import ReelCard from './ReelCard.astro';
 import Clapperboard from './Clapperboard.astro';
 
@@ -10,6 +10,7 @@ interface Props {
 
 const { nextId, nextTitle } = Astro.props;
 
+const studioNames = productionHouses.map((house) => house.title).join(' · ');
 const contactLinks = [
   { label: 'Email', value: profile.email, href: `mailto:${profile.email}`, isExternal: false },
   { label: 'LinkedIn', value: 'LinkedIn profile', href: profile.links.linkedin, isExternal: true },
@@ -17,125 +18,200 @@ const contactLinks = [
 ].filter((link) => link.href !== '');
 ---
 
-<ReelCard id="about" kicker="About me" title={profile.name} nextId={nextId} nextTitle={nextTitle}>
+<ReelCard id="about" kicker="Introducing · The lead" title={profile.name} nextId={nextId} nextTitle={nextTitle}>
   <Fragment slot="summary">
-    <p class="about__tagline">{profile.tagline}</p>
-    <p class="about__email"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
-    <p class="about__hint">Open for my background, the slate and what’s coming next. Use the arrows or swipe to see my work.</p>
+    <p class="poster__tagline">“{profile.posterTagline}”</p>
+    <p class="poster__logline">{profile.tagline}</p>
+    <p class="poster__billing">
+      Starring as <b>{profile.role}</b>
+      <span aria-hidden="true"> · </span>
+      {profile.experience}
+    </p>
+    <p class="poster__agent">
+      <span class="label">Agent</span>
+      <a href={`mailto:${profile.email}`}>{profile.email}</a>
+    </p>
   </Fragment>
 
-  <div class="about__grid">
-    <section class="about__block" aria-labelledby="about-contact">
-      <h4 id="about-contact" class="label label--accent">Book a screening</h4>
-      <ul class="about__contacts">
-        {
-          contactLinks.map((link) => (
-            <li>
-              <span class="label">{link.label}</span>
-              {link.isExternal ? (
-                <a href={link.href} target="_blank" rel="noopener noreferrer">
-                  {link.value}
-                </a>
-              ) : (
-                <a href={link.href}>{link.value}</a>
-              )}
-            </li>
-          ))
-        }
-      </ul>
-    </section>
+  <p class="sheet__heading label label--accent">Character sheet</p>
+  <dl class="sheet">
+    <div class="sheet__row">
+      <dt class="label">The role</dt>
+      <dd>{profile.role}</dd>
+    </div>
+    <div class="sheet__row">
+      <dt class="label">Origin story</dt>
+      <dd>{profile.filmSchool}. A chemical engineer who found his calling in code.</dd>
+    </div>
+    <div class="sheet__row">
+      <dt class="label">Track record</dt>
+      <dd>{profile.experience}: {studioNames}</dd>
+    </div>
+    <div class="sheet__row">
+      <dt class="label">Leading roles</dt>
+      <dd>
+        <ul class="sheet__chips">{profile.skills.leading.map((skill) => <li>{skill}</li>)}</ul>
+      </dd>
+    </div>
+    <div class="sheet__row">
+      <dt class="label">Supporting roles</dt>
+      <dd>
+        <ul class="sheet__chips sheet__chips--quiet">{profile.skills.supporting.map((skill) => <li>{skill}</li>)}</ul>
+      </dd>
+    </div>
+    <div class="sheet__row">
+      <dt class="label">Now filming</dt>
+      <dd>
+        <span class="sheet__sequel">My Story <i>II</i>: {sequel.title}</span>
+        {sequel.summary}
+      </dd>
+    </div>
+    <div class="sheet__row">
+      <dt class="label">Represented by</dt>
+      <dd>
+        <ul class="sheet__contacts">
+          {
+            contactLinks.map((link) => (
+              <li>
+                {link.isExternal ? (
+                  <a href={link.href} target="_blank" rel="noopener noreferrer">
+                    {link.value}
+                  </a>
+                ) : (
+                  <a href={link.href}>{link.value}</a>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </dd>
+    </div>
+  </dl>
 
-    <section class="about__block" aria-labelledby="about-school">
-      <h4 id="about-school" class="label label--accent">Film school</h4>
-      <p>{profile.filmSchool}</p>
-    </section>
-
-    <section class="about__block" aria-labelledby="about-sequel">
-      <h4 id="about-sequel" class="label label--accent">Coming soon</h4>
-      <p class="about__sequel-title">My Story <i>II</i>: {sequel.title}</p>
-      <p>{sequel.summary}</p>
-    </section>
-
-    <section class="about__block about__block--slate" aria-label="Production slate">
-      <Clapperboard />
-    </section>
+  <div class="sheet__slate">
+    <Clapperboard />
   </div>
 </ReelCard>
 
 <style>
-  .about__tagline {
+  .poster__tagline {
     font-family: var(--font-display);
-    font-size: 22px;
-    line-height: 1.4;
+    font-style: italic;
+    font-size: 28px;
+    line-height: 1.25;
+    color: var(--color-accent);
+  }
+
+  .poster__logline {
+    font-family: var(--font-display);
+    font-size: 20px;
+    line-height: 1.45;
     color: var(--color-text-soft);
   }
 
-  .about__email {
+  .poster__billing {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    line-height: 1.8;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .poster__billing b {
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .poster__agent {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     font-family: var(--font-display);
     font-size: 18px;
     overflow-wrap: anywhere;
   }
 
-  .about__hint {
-    font-size: 15px;
-    color: var(--color-text-muted);
+  .poster__agent .label {
+    font-size: 11px;
   }
 
-  .about__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: var(--space-6);
+  .sheet__heading {
     padding-top: var(--space-5);
     border-top: 1px solid var(--color-border);
+    font-size: 12px;
+    letter-spacing: 0.4em;
   }
 
-  .about__block {
+  .sheet {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .sheet__row {
+    display: grid;
+    grid-template-columns: minmax(140px, 200px) 1fr;
+    gap: var(--space-2) var(--space-5);
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .sheet__row dt {
+    padding-top: 4px;
+    font-size: 11px;
+  }
+
+  .sheet__row dd {
+    margin: 0;
+    font-size: 16px;
     color: var(--color-text-soft);
   }
 
-  .about__block h4 {
-    font-weight: 400;
-    font-size: 12px;
-  }
-
-  .about__block--slate {
-    align-items: flex-start;
-  }
-
-  .about__block--slate :global(.clapper) {
-    margin-top: 48px;
-  }
-
-  .about__contacts {
+  .sheet__chips,
+  .sheet__contacts {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
+    flex-wrap: wrap;
+    gap: var(--space-2);
     padding: 0;
     list-style: none;
   }
 
-  .about__contacts li {
-    display: flex;
+  .sheet__chips li {
+    padding: 4px 10px;
+    border: 1px solid var(--color-accent);
+    font-size: 14px;
+    color: var(--color-text);
+  }
+
+  .sheet__chips--quiet li {
+    border-color: var(--color-border);
+    color: var(--color-text-soft);
+  }
+
+  .sheet__contacts {
     flex-direction: column;
-    gap: 2px;
-  }
-
-  .about__contacts .label {
-    font-size: 11px;
-  }
-
-  .about__contacts a {
     font-family: var(--font-display);
     font-size: 20px;
-    overflow-wrap: anywhere;
   }
 
-  .about__sequel-title {
+  .sheet__sequel {
+    display: block;
+    margin-bottom: var(--space-1);
     font-family: var(--font-display);
-    font-size: 24px;
+    font-size: 22px;
     color: var(--color-text);
+  }
+
+  .sheet__slate :global(.clapper) {
+    margin-top: 56px;
+  }
+
+  @media (max-width: 560px) {
+    .sheet__row {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
