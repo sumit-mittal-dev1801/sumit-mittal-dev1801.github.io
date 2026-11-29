@@ -1,0 +1,175 @@
+---
+interface Props {
+  id: string;
+  kicker: string;
+  title: string;
+  nextId: string;
+  nextTitle: string;
+}
+
+const { id, kicker, title, nextId, nextTitle } = Astro.props;
+
+const titleId = `${id}-title`;
+const detailsId = `${id}-details`;
+---
+
+<li class="reel-card" id={`card-${id}`} data-reel-card data-id={id}>
+  <article class="reel-card__inner" aria-labelledby={titleId}>
+    <div class="reel-card__toolbar">
+      <button class="reel-card__tool" type="button" data-action="collapse">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 15l-6-6-6 6"></path>
+        </svg>
+        Collapse
+      </button>
+      <button class="reel-card__tool reel-card__tool--next" type="button" data-action="next" data-next={nextId}>
+        Next: {nextTitle}
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M9 6l6 6-6 6"></path>
+        </svg>
+      </button>
+    </div>
+
+    <header class="reel-card__header">
+      <p class="label">{kicker}</p>
+      <h3 id={titleId} class="reel-card__title" tabindex="-1">{title}</h3>
+      <slot name="summary" />
+    </header>
+
+    <button class="reel-card__open" type="button" data-action="open" aria-controls={detailsId} aria-expanded="false">
+      Open <span class="visually-hidden">{title}</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M9 6l6 6-6 6"></path>
+      </svg>
+    </button>
+
+    <div class="reel-card__details" id={detailsId}>
+      <slot />
+    </div>
+  </article>
+</li>
+
+<style>
+  .reel-card {
+    flex: 0 0 min(86vw, 600px);
+    scroll-snap-align: center;
+    display: flex;
+  }
+
+  .reel-card__inner {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-height: 460px;
+    padding: clamp(24px, 4vw, 40px);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+  }
+
+  .reel-card__inner:hover {
+    border-color: var(--color-text-muted);
+  }
+
+  .reel-card__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .reel-card__header .label {
+    font-size: 12px;
+  }
+
+  .reel-card__title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(40px, 6vw, 64px);
+    line-height: 1;
+  }
+
+  .reel-card__title:focus {
+    outline: none;
+  }
+
+  .reel-card__open,
+  .reel-card__tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 12px 20px;
+    border: 1px solid var(--color-accent);
+    background: transparent;
+    color: var(--color-accent);
+    font-family: var(--font-label);
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .reel-card__open {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+
+  .reel-card__open:hover,
+  .reel-card__tool:hover {
+    background: rgb(226 179 84 / 0.12);
+  }
+
+  .reel-card__tool--next {
+    background: var(--color-accent);
+    color: var(--color-bg);
+  }
+
+  .reel-card__tool--next:hover {
+    background: var(--color-accent-hover);
+  }
+
+  .reel-card__toolbar {
+    display: none;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    justify-content: space-between;
+  }
+
+  /* Without JavaScript every card shows its full content and nothing needs opening. */
+  :global(html:not(.js)) .reel-card__open {
+    display: none;
+  }
+
+  :global(html.js) .reel-card__details {
+    display: none;
+  }
+
+  .reel-card.is-active {
+    flex-basis: 100%;
+  }
+
+  .reel-card.is-active .reel-card__inner {
+    border-color: var(--color-accent);
+    cursor: auto;
+  }
+
+  .reel-card.is-active .reel-card__toolbar {
+    display: flex;
+  }
+
+  .reel-card.is-active .reel-card__open {
+    display: none;
+  }
+
+  :global(html.js) .reel-card.is-active .reel-card__details {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reel-card__inner {
+      transition: none;
+    }
+  }
+</style>

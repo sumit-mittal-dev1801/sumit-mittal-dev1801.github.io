@@ -1,0 +1,45 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Oswald:wght@400;500&family=Inter:wght@400;500;600&display=swap"
+    />
+    <title>{title}</title>
+    <script is:inline>
+      // Runs before paint so the intro shows without a flash of the page behind it.
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        var hasSeenIntro = false;
+        try {
+          hasSeenIntro = sessionStorage.getItem('my-story:intro-seen') === 'true';
+        } catch (error) {
+          hasSeenIntro = false;
+        }
+        if (!hasSeenIntro) root.dataset.intro = 'pending';
+      })();
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

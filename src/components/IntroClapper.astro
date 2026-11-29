@@ -1,0 +1,140 @@
+---
+import Clapperboard from './Clapperboard.astro';
+---
+
+<div class="intro" data-intro-overlay role="dialog" aria-modal="true" aria-labelledby="intro-hint">
+  <div class="intro__stage">
+    <Clapperboard size="large" />
+    <button class="intro__clap" type="button" data-intro-clap>
+      <span class="visually-hidden">Clap the board to start My Story</span>
+    </button>
+  </div>
+  <p id="intro-hint" class="intro__hint">Click the clapperboard to roll</p>
+  <button class="intro__skip" type="button" data-intro-skip>Skip intro</button>
+</div>
+
+<script>
+  import { initIntro } from '../scripts/intro';
+
+  initIntro();
+</script>
+
+<style>
+  .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--gutter);
+    overflow-y: auto;
+    background: var(--color-bg);
+    transition: opacity 0.45s ease;
+  }
+
+  :global(html[data-intro='pending']) .intro {
+    display: flex;
+  }
+
+  :global(html[data-intro='pending'] body) {
+    overflow: hidden;
+  }
+
+  .intro::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-text);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .intro.is-clapped::after {
+    animation: intro-flash 0.35s ease-out 0.15s;
+  }
+
+  .intro.is-leaving {
+    opacity: 0;
+  }
+
+  /* Auto margins centre the clapperboard but let it scroll instead of clipping on short screens. */
+  .intro__stage {
+    margin-top: auto;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: min(680px, 64vh);
+  }
+
+  .intro__clap {
+    position: absolute;
+    inset: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .intro__clap:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 8px;
+  }
+
+  .intro__hint {
+    font-family: var(--font-label);
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    animation: intro-pulse 1.8s ease-in-out infinite;
+  }
+
+  .intro__skip {
+    margin-bottom: auto;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-border);
+    background: transparent;
+    color: var(--color-text-muted);
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .intro__skip:hover {
+    color: var(--color-text);
+    border-color: var(--color-text-muted);
+  }
+
+  @keyframes intro-flash {
+    0% {
+      opacity: 0.6;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes intro-pulse {
+    50% {
+      opacity: 0.45;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .intro,
+    .intro__hint {
+      transition: none;
+      animation: none;
+    }
+
+    .intro.is-clapped::after {
+      animation: none;
+    }
+  }
+</style>

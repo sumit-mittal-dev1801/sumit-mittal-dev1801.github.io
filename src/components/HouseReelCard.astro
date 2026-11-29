@@ -1,0 +1,132 @@
+---
+import { endCredits, profile, type ProductionHouse } from '../data/story';
+import { getCrewSummary } from '../utils/credits';
+import ReelCard from './ReelCard.astro';
+import MovieCard from './MovieCard.astro';
+
+interface Props {
+  house: ProductionHouse;
+  nextId: string;
+  nextTitle: string;
+}
+
+const { house, nextId, nextTitle } = Astro.props;
+
+const movieCountLabel = `${house.movies.length} ${house.movies.length === 1 ? 'movie' : 'movies'}`;
+const kicker = `Production house · ${house.years} · ${movieCountLabel}`;
+const crew = getCrewSummary(endCredits.find((group) => group.id === house.id));
+const coStarLabel = `${crew.coStarCount} ${crew.coStarCount === 1 ? 'co-star' : 'co-stars'}`;
+---
+
+<ReelCard id={house.id} kicker={kicker} title={house.title} nextId={nextId} nextTitle={nextTitle}>
+  <Fragment slot="summary">
+    <p class="house__role">Starring {profile.name} as {house.role}</p>
+    <p class="house__logline">{house.logline}</p>
+    <ul class="house__movie-list" aria-label={`Movies from ${house.title}`}>
+      {house.movies.map((movie) => <li>{movie.title}</li>)}
+    </ul>
+  </Fragment>
+
+  <div class="house__crew">
+    <p class="label">A {house.title} production</p>
+    <p class="house__crew-line">
+      {
+        crew.leads.map(({ role, person }) => (
+          <span class="house__crew-credit">
+            <span class="house__crew-role">{role}</span>{' '}
+            {person.linkedin ? (
+              <a href={person.linkedin} target="_blank" rel="noopener noreferrer">
+                {person.name}
+              </a>
+            ) : (
+              person.name
+            )}
+          </span>
+        ))
+      }
+      {crew.coStarCount > 0 && <span class="house__crew-credit">+ {coStarLabel}</span>}
+      <a class="house__crew-more" href="#credits">Full credits</a>
+    </p>
+  </div>
+
+  {house.movies.map((movie, index) => <MovieCard movie={movie} number={index + 1} />)}
+</ReelCard>
+
+<style>
+  .house__role {
+    font-size: 16px;
+    color: var(--color-text-soft);
+  }
+
+  .house__logline {
+    font-family: var(--font-display);
+    font-size: 20px;
+    line-height: 1.4;
+    color: var(--color-text-soft);
+  }
+
+  .house__movie-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .house__movie-list li {
+    padding: 6px 12px;
+    border: 1px solid var(--color-border);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 16px;
+    color: var(--color-text);
+  }
+
+  .house__crew {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-5) 0;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    text-align: center;
+  }
+
+  .house__crew .label {
+    font-size: 12px;
+    letter-spacing: 0.4em;
+  }
+
+  .house__crew-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2) var(--space-5);
+    font-family: var(--font-display);
+    font-size: 17px;
+    color: var(--color-text-soft);
+  }
+
+  .house__crew-line a {
+    color: var(--color-text);
+    text-underline-offset: 4px;
+    text-decoration-color: var(--color-border);
+  }
+
+  .house__crew-line a:hover {
+    color: var(--color-accent);
+  }
+
+  .house__crew-role {
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .house__crew-line .house__crew-more {
+    color: var(--color-accent);
+  }
+</style>

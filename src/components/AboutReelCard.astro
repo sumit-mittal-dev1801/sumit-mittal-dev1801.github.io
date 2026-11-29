@@ -1,0 +1,134 @@
+---
+import { profile, sequel } from '../data/story';
+import ReelCard from './ReelCard.astro';
+import Clapperboard from './Clapperboard.astro';
+
+interface Props {
+  nextId: string;
+  nextTitle: string;
+}
+
+const { nextId, nextTitle } = Astro.props;
+
+const contactLinks = [
+  { label: 'Email', value: profile.email, href: `mailto:${profile.email}`, isExternal: false },
+  { label: 'LinkedIn', value: 'LinkedIn profile', href: profile.links.linkedin, isExternal: true },
+  { label: 'GitHub', value: 'GitHub profile', href: profile.links.github, isExternal: true },
+].filter((link) => link.href !== '');
+---
+
+<ReelCard id="about" kicker="About me" title={profile.name} nextId={nextId} nextTitle={nextTitle}>
+  <Fragment slot="summary">
+    <p class="about__tagline">{profile.tagline}</p>
+    <p class="about__hint">Contact, background and what’s coming next.</p>
+  </Fragment>
+
+  <div class="about__grid">
+    <section class="about__block" aria-labelledby="about-contact">
+      <h4 id="about-contact" class="label label--accent">Book a screening</h4>
+      <ul class="about__contacts">
+        {
+          contactLinks.map((link) => (
+            <li>
+              <span class="label">{link.label}</span>
+              {link.isExternal ? (
+                <a href={link.href} target="_blank" rel="noopener noreferrer">
+                  {link.value}
+                </a>
+              ) : (
+                <a href={link.href}>{link.value}</a>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="about__block" aria-labelledby="about-school">
+      <h4 id="about-school" class="label label--accent">Film school</h4>
+      <p>{profile.filmSchool}</p>
+    </section>
+
+    <section class="about__block" aria-labelledby="about-sequel">
+      <h4 id="about-sequel" class="label label--accent">Coming soon</h4>
+      <p class="about__sequel-title">My Story <i>II</i>: {sequel.title}</p>
+      <p>{sequel.summary}</p>
+    </section>
+
+    <section class="about__block about__block--slate" aria-label="Production slate">
+      <Clapperboard />
+    </section>
+  </div>
+</ReelCard>
+
+<style>
+  .about__tagline {
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 1.4;
+    color: var(--color-text-soft);
+  }
+
+  .about__hint {
+    font-size: 15px;
+    color: var(--color-text-muted);
+  }
+
+  .about__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--space-6);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .about__block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    color: var(--color-text-soft);
+  }
+
+  .about__block h4 {
+    font-weight: 400;
+    font-size: 12px;
+  }
+
+  .about__block--slate {
+    align-items: flex-start;
+  }
+
+  .about__block--slate :global(.clapper) {
+    margin-top: 48px;
+  }
+
+  .about__contacts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+
+  .about__contacts li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .about__contacts .label {
+    font-size: 11px;
+  }
+
+  .about__contacts a {
+    font-family: var(--font-display);
+    font-size: 20px;
+    overflow-wrap: anywhere;
+  }
+
+  .about__sequel-title {
+    font-family: var(--font-display);
+    font-size: 24px;
+    color: var(--color-text);
+  }
+</style>

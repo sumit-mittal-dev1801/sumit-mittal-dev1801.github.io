@@ -1,0 +1,167 @@
+---
+import { profile } from '../data/story';
+
+interface Props {
+  size?: 'default' | 'large';
+}
+
+const { size = 'default' } = Astro.props;
+
+const [director] = profile.producers;
+const producerNames = profile.producers.join(' & ');
+const producerLabel = profile.producers.length === 1 ? 'Producer' : 'Producers';
+const takeYear = new Date().getFullYear();
+const clapperClass = size === 'large' ? 'clapper clapper--large' : 'clapper';
+---
+
+<figure class={clapperClass} data-clapper aria-label="Production credits">
+  <div class="clapper__sticks" aria-hidden="true">
+    <span class="clapper__stick clapper__stick--top"></span>
+    <span class="clapper__stick"></span>
+  </div>
+  <dl class="clapper__slate">
+    <div class="clapper__row clapper__row--wide">
+      <dt>Production</dt>
+      <dd>My Story</dd>
+    </div>
+    <div class="clapper__row clapper__row--left">
+      <dt>Director</dt>
+      <dd>{director}</dd>
+    </div>
+    <div class="clapper__row">
+      <dt>Camera &amp; Edits</dt>
+      <dd class="clapper__accent">{profile.poweredBy}</dd>
+    </div>
+    <div class="clapper__row clapper__row--wide">
+      <dt>{producerLabel}</dt>
+      <dd>{producerNames}</dd>
+    </div>
+    <div class="clapper__row clapper__row--left">
+      <dt>Scene</dt>
+      <dd>01</dd>
+    </div>
+    <div class="clapper__row">
+      <dt>Take</dt>
+      <dd>{takeYear}</dd>
+    </div>
+  </dl>
+</figure>
+
+<style>
+  .clapper {
+    --stick-height: 22px;
+    --value-size: 20px;
+
+    width: 100%;
+    max-width: 460px;
+    /* Room for the tilted top stick, which rises above the slate. */
+    margin: 72px 0 0;
+    text-align: left;
+  }
+
+  /* Large boards size their text from their own width (cqi), not the window's. */
+  .clapper--large {
+    --stick-height: clamp(24px, 6.5cqi, 44px);
+    --value-size: clamp(18px, 5cqi, 34px);
+
+    container-type: inline-size;
+    max-width: min(680px, 64vh);
+    /* A -14deg stick rises about a quarter of the board's width (percentages follow the parent's width). */
+    margin-top: min(26%, 180px);
+  }
+
+  .clapper__sticks {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .clapper__stick {
+    display: block;
+    height: var(--stick-height);
+    border: 2px solid var(--color-text);
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--color-text) 0 calc(var(--stick-height) * 0.8),
+      var(--color-bg) calc(var(--stick-height) * 0.8) calc(var(--stick-height) * 1.6)
+    );
+  }
+
+  .clapper__stick--top {
+    transform-origin: left bottom;
+    transform: rotate(-10deg);
+    transition: transform 0.25s cubic-bezier(0.5, 0, 0.75, 0);
+  }
+
+  .clapper:not(.clapper--large):hover .clapper__stick--top,
+  .clapper--clapped .clapper__stick--top {
+    transform: rotate(0deg);
+  }
+
+  .clapper--large .clapper__stick--top {
+    transform: rotate(-14deg);
+    transition-duration: 0.18s;
+  }
+
+  .clapper--large.clapper--clapped .clapper__stick--top {
+    transform: rotate(0deg);
+  }
+
+  .clapper__slate {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    border: 2px solid var(--color-text);
+    border-top: none;
+    background: var(--color-bg);
+  }
+
+  .clapper__row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .clapper--large .clapper__row {
+    padding: clamp(8px, 2.4cqi, 16px) clamp(12px, 3.4cqi, 24px);
+  }
+
+  .clapper__row--left {
+    border-right: 1px solid var(--color-border);
+  }
+
+  .clapper__row--wide {
+    grid-column: 1 / -1;
+  }
+
+  .clapper__row:first-child {
+    border-top: none;
+  }
+
+  .clapper__row dt {
+    font-family: var(--font-label);
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .clapper__row dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--value-size);
+    line-height: 1.3;
+    color: var(--color-text);
+  }
+
+  .clapper__accent {
+    color: var(--color-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .clapper__stick--top {
+      transition: none;
+    }
+  }
+</style>

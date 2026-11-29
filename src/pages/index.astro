@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import IntroClapper from '../components/IntroClapper.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Reel from '../components/Reel.astro';
+import EndCredits from '../components/EndCredits.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { profile } from '../data/story';
+
+const pageTitle = `My Story · ${profile.name}`;
+---
+
+<BaseLayout title={pageTitle} description={profile.tagline}>
+  <IntroClapper />
+
+  <div data-page>
+    <SiteHeader />
+
+    <main>
+      <Reel />
+      <EndCredits />
+    </main>
+
+    <SiteFooter />
+  </div>
+</BaseLayout>

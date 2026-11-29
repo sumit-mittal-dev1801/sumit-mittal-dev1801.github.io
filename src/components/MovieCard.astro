@@ -1,0 +1,208 @@
+---
+import type { Movie } from '../data/story';
+
+interface Props {
+  movie: Movie;
+  number: number;
+}
+
+const { movie, number } = Astro.props;
+
+const MAX_STARS = 5;
+const movieNumber = String(number).padStart(2, '0');
+const castList = movie.cast.join(', ');
+const renderedReviews = movie.reviews.map((review) => ({
+  ...review,
+  starText: '★'.repeat(review.stars) + '☆'.repeat(MAX_STARS - review.stars),
+  starLabel: `${review.stars} out of ${MAX_STARS} stars`,
+}));
+---
+
+<article class="movie">
+  <div class="movie__intro">
+    <p class="label">Movie {movieNumber}</p>
+    <h4 class="movie__title">{movie.title}</h4>
+    <p class="movie__description">{movie.description}</p>
+    <p class="movie__cast"><span class="label label--accent">Cast</span> {castList}</p>
+  </div>
+
+  <div class="movie__story">
+    <section class="movie__panel" aria-label={`${movie.title} first reviews`}>
+      <p class="label">First reviews</p>
+      <ul class="movie__reviews">
+        {
+          renderedReviews.map((review) => (
+            <li>
+              <span class="movie__stars" aria-hidden="true">{review.starText}</span>
+              <span class="visually-hidden">{review.starLabel}</span>
+              <q class="movie__quote">{review.quote}</q>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="movie__panel" aria-label={`${movie.title} reshoot`}>
+      <p class="label">The reshoot</p>
+      <p class="movie__reshoot">{movie.reshoot}</p>
+    </section>
+
+    <section class="movie__panel movie__panel--box-office" aria-label={`${movie.title} box office`}>
+      <p class="label label--accent">Box office</p>
+      <p class="movie__audience">
+        <span class="movie__audience-count">{movie.audience.count}</span>
+        <span class="movie__audience-label">{movie.audience.label}</span>
+      </p>
+      <ul class="movie__gains">
+        {
+          movie.gains.map((gain) => (
+            <li>
+              <b class="movie__gain-value">▲ {gain.value}</b> {gain.label}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</article>
+
+<style>
+  .movie {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: var(--space-6) 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .movie:last-child {
+    border-bottom: none;
+  }
+
+  .movie__intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    max-width: 720px;
+  }
+
+  .movie__intro .label {
+    font-size: 11px;
+  }
+
+  .movie__title {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 32px;
+    line-height: 1.05;
+  }
+
+  .movie__description {
+    font-family: var(--font-display);
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--color-text-soft);
+  }
+
+  .movie__cast {
+    font-size: 14px;
+    color: var(--color-text-muted);
+  }
+
+  .movie__cast .label {
+    margin-right: var(--space-2);
+  }
+
+  .movie__story {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1px;
+    background: var(--color-border);
+    border: 1px solid var(--color-border);
+  }
+
+  .movie__panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: 20px;
+    background: var(--color-bg);
+  }
+
+  .movie__panel .label {
+    font-size: 11px;
+  }
+
+  .movie__panel--box-office {
+    background: var(--color-surface-raised);
+  }
+
+  .movie__reviews,
+  .movie__gains {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+
+  .movie__reviews li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .movie__stars {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--color-text-muted);
+  }
+
+  .movie__quote {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--color-text-soft);
+  }
+
+  .movie__reshoot {
+    font-size: 15px;
+    color: var(--color-text-soft);
+  }
+
+  .movie__audience {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+
+  .movie__audience-count {
+    font-family: var(--font-display);
+    font-size: 40px;
+    line-height: 1;
+    color: var(--color-accent);
+  }
+
+  .movie__audience-label {
+    font-size: 13px;
+    color: var(--color-text-muted);
+  }
+
+  .movie__gains {
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-border);
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--color-text-soft);
+  }
+
+  .movie__gain-value {
+    font-family: var(--font-label);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--color-accent);
+  }
+</style>
