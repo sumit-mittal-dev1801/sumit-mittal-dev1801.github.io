@@ -14,6 +14,7 @@ export function requestProjectorRoll() {
 const FULL_TURN_DEG = 360;
 const CLICK_TOLERANCE_DEG = 15;
 const AUTO_TURN_MS = 500;
+const SPRING_BACK_MS = 380;
 const CRANKING_LINGER_MS = 600;
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -35,6 +36,8 @@ export function initCrank() {
   if (!projector || !crank) return;
 
   let crankAngle = 0;
+  // Where the crank sits between turns; every completed turn moves it by a full 360°.
+  let restAngle = 0;
   let isAutoTurning = false;
   let lingerTimer = 0;
   let drag: { lastPointerAngle: number; turnedSinceStep: number; totalTurned: number } | null = null;
@@ -60,11 +63,10 @@ export function initCrank() {
     return (Math.atan2(event.clientY - centerY, event.clientX - centerX) * 180) / Math.PI;
   };
 
-  function autoTurn() {
-    if (isAutoTurning) return;
-    requestReelStep(1);
+  // Eases the crank from where it is to a target angle; nothing else can move it meanwhile.
+  function animateCrankTo(targetAngle: number, durationMs: number) {
     if (prefersReducedMotion()) {
-      setCrankAngle(crankAngle + FULL_TURN_DEG);
+      setCrankAngle(targetAngle);
       return;
     }
     isAutoTurning = true;
@@ -72,9 +74,9 @@ export function initCrank() {
     const startAngle = crankAngle;
     const startTime = performance.now();
     const animate = (now: number) => {
-      const progress = Math.min((now - startTime) / AUTO_TURN_MS, 1);
+      const progress = Math.min((now - startTime) / durationMs, 1);
       const eased = 1 - (1 - progress) ** 3;
-      setCrankAngle(startAngle + FULL_TURN_DEG * eased);
+      setCrankAngle(startAngle + (targetAngle - startAngle) * eased);
       if (progress < 1) {
         requestAnimationFrame(animate);
         return;
@@ -83,6 +85,14 @@ export function initCrank() {
       setCranking(false);
     };
     requestAnimationFrame(animate);
+  }
+
+  // A click always makes one exact full turn from the resting position.
+  function autoTurn() {
+    if (isAutoTurning) return;
+    requestReelStep(1);
+    restAngle += FULL_TURN_DEG;
+    animateCrankTo(restAngle, AUTO_TURN_MS);
   }
 
   crank.addEventListener('pointerdown', (event) => {
@@ -107,19 +117,26 @@ export function initCrank() {
 
     if (drag.turnedSinceStep >= FULL_TURN_DEG) {
       drag.turnedSinceStep -= FULL_TURN_DEG;
+      restAngle += FULL_TURN_DEG;
       requestReelStep(1);
     } else if (drag.turnedSinceStep <= -FULL_TURN_DEG) {
       drag.turnedSinceStep += FULL_TURN_DEG;
+      restAngle -= FULL_TURN_DEG;
       requestReelStep(-1);
     }
   });
 
+  // Letting go mid-turn springs the crank back to rest; a tap with barely any movement counts as a click.
   const endDrag = () => {
     if (!drag) return;
     const wasClick = drag.totalTurned < CLICK_TOLERANCE_DEG;
     drag = null;
     setCranking(false);
-    if (wasClick) autoTurn();
+    if (wasClick) {
+      autoTurn();
+      return;
+    }
+    if (crankAngle !== restAngle) animateCrankTo(restAngle, SPRING_BACK_MS);
   };
 
   // Restarting the class (with a reflow in between) replays the spin-up even if it is already running.
