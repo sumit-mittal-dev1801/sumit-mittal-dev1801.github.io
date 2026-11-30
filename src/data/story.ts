@@ -49,6 +49,8 @@ export const profile = {
   tagline:
     'A chemical engineer from IIT (BHU) who became a software engineer, building AI products and the UIs around them.',
   email: 'sumitmittal1801@gmail.com',
+  // Served from public/, so it lives at the site root.
+  resume: '/Sumit-Mittal-Resume.pdf',
   // Empty links are hidden until a real URL is added.
   links: {
     linkedin: 'https://www.linkedin.com/in/sumit-mittal18012000/',
