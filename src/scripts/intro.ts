@@ -1,6 +1,11 @@
+import { requestProjectorRoll } from './crank';
+
 const INTRO_SEEN_KEY = 'my-story:intro-seen';
 const CLAP_DURATION_MS = 650;
 const FADE_DURATION_MS = 450;
+// Slightly longer than the 2.4s start-up animations in Reel.astro and Projector.astro.
+const PROJECTOR_STARTUP_MS = 2600;
+const STARTING_CLASS = 'is-projector-starting';
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -50,9 +55,18 @@ export function initIntro() {
 
     rememberIntroSeen();
     window.scrollTo({ top: 0, behavior: 'instant' });
+    // Start the projector in the same frame the dark state lifts, so the cards never flash on early.
+    if (!isReduced) startProjector();
     delete root.dataset.intro;
     if (page) page.inert = false;
     document.querySelector<HTMLElement>('#page-title')?.focus({ preventScroll: true });
+  }
+
+  function startProjector() {
+    if (!page) return;
+    page.classList.add(STARTING_CLASS);
+    requestProjectorRoll();
+    setTimeout(() => page.classList.remove(STARTING_CLASS), PROJECTOR_STARTUP_MS);
   }
 
   clapButton?.addEventListener('click', () => revealPage({ withClap: true }));

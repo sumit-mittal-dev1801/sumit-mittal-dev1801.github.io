@@ -124,7 +124,15 @@ const clapperClass = size === 'large' ? 'clapper clapper--large' : 'clapper';
   }
 
   .clapper--large .clapper__row {
+    min-width: 0;
     padding: clamp(8px, 2.4cqi, 16px) clamp(12px, 3.4cqi, 24px);
+  }
+
+  /* On a narrow board the spaced-out labels shrink with it, so neighbouring labels never touch. */
+  .clapper--large .clapper__row dt {
+    font-size: clamp(9px, 1.8cqi, 11px);
+    letter-spacing: clamp(0.5px, 0.4cqi, 2.6px);
+    overflow-wrap: anywhere;
   }
 
   .clapper__row--left {

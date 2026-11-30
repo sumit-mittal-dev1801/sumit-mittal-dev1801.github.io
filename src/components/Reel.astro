@@ -178,6 +178,88 @@ const nextAfterCredits = nextCardOf(CREDITS_CARD.id);
   }
 
   /*
+   * Projector start-up. Until the clap the screen is dark. Then the lamp sputters like an old engine,
+   * catches with a warm flash, and the cards fade up into the light.
+   */
+  /* The shimmer animation would override the opacity, so it pauses until the projector starts. */
+  :global(html[data-intro='pending']) .reel__beam,
+  :global(html[data-intro='pending']) .reel__track :global(.reel-card) {
+    opacity: 0;
+    animation: none;
+  }
+
+  .reel__screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 20% 50%, rgb(255 236 190 / 0.35), transparent 70%);
+    opacity: 0;
+  }
+
+  :global([data-page].is-projector-starting) .reel__beam {
+    animation: beam-startup 2.4s linear both;
+  }
+
+  :global([data-page].is-projector-starting) .reel__screen::after {
+    animation: screen-flash 2.4s ease-out both;
+  }
+
+  /* The cards are lit by the beam, so they share its exact light curve: flickering with it, then rising with it. */
+  :global([data-page].is-projector-starting) .reel__track :global(.reel-card) {
+    animation: beam-startup 2.4s linear both;
+  }
+
+  @keyframes beam-startup {
+    0% {
+      opacity: 0;
+    }
+    7% {
+      opacity: 0.5;
+    }
+    11% {
+      opacity: 0.05;
+    }
+    19% {
+      opacity: 0.65;
+    }
+    23% {
+      opacity: 0.1;
+    }
+    31% {
+      opacity: 0.8;
+    }
+    36% {
+      opacity: 0.25;
+    }
+    46% {
+      opacity: 0.9;
+    }
+    52% {
+      opacity: 0.45;
+    }
+    64%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes screen-flash {
+    0%,
+    60% {
+      opacity: 0;
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+
+  /*
    * The track is a strip of film: a near-black band with sprocket holes along both edges,
    * and the cards as frames between them. The holes use `local` attachment so they scroll with the cards.
    * Positioned so absolutely placed children (screen-reader labels) stay clipped by the scroll area.

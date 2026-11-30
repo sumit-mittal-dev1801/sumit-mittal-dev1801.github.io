@@ -157,6 +157,44 @@
     animation: projector-flare 1.6s ease-out;
   }
 
+  /* The lamp sputters in step with the beam while the projector starts up after the clap. */
+  :global(html[data-intro='pending']) .projector__glow {
+    opacity: 0;
+    animation: none;
+  }
+
+  :global([data-page].is-projector-starting) .projector__glow {
+    animation: lamp-startup 2.4s linear both;
+  }
+
+  @keyframes lamp-startup {
+    0% {
+      opacity: 0;
+    }
+    7% {
+      opacity: 0.7;
+    }
+    11% {
+      opacity: 0.1;
+    }
+    19% {
+      opacity: 0.8;
+    }
+    23% {
+      opacity: 0.15;
+    }
+    31% {
+      opacity: 0.9;
+    }
+    36% {
+      opacity: 0.3;
+    }
+    46%,
+    100% {
+      opacity: 1;
+    }
+  }
+
   .projector__crank-plate {
     fill: var(--color-surface);
     stroke: currentColor;
