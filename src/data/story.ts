@@ -15,7 +15,6 @@ export interface Movie {
   props: string[];
   reviews: Review[];
   reshoot: string;
-  audience: { count: string; label: string };
   gains: Gain[];
 }
 
@@ -75,7 +74,6 @@ export const profile = {
   },
 };
 
-// Audience counts are placeholders until real numbers are available.
 export const productionHouses: ProductionHouse[] = [
   {
     id: 'contentstack',
@@ -114,11 +112,11 @@ export const productionHouses: ProductionHouse[] = [
         ],
         reshoot:
           'Profiled the editor with React Profiler and found it rendered the whole document. Virtualized it to render only what’s on screen, then added teammate invites, comments with replies, Mastra-powered AI editing with keyboard shortcuts, and owner/admin/member permissions.',
-        audience: { count: '12K', label: 'writers' },
         gains: [
           { value: '83%', label: 'faster large-doc renders' },
           { value: '44%', label: 'more adoption' },
           { value: '45%', label: 'less writing and editing time' },
+          { value: '90%+', label: 'test coverage' },
         ],
       },
       {
@@ -150,7 +148,6 @@ export const productionHouses: ProductionHouse[] = [
         ],
         reshoot:
           'Added reachability checks before every monitor run, using direct verification and Perplexity Sonar. Redesigned detail pages around the key KPIs, paginated the APIs with infinite scroll, and tracked setup friction with Web Workers.',
-        audience: { count: '3.5K', label: 'brands tracked' },
         gains: [
           { value: '40%', label: 'faster initial loads' },
           { value: '35%', label: 'quicker to read KPIs' },
@@ -170,7 +167,6 @@ export const productionHouses: ProductionHouse[] = [
         ],
         reshoot:
           'Built a ticket-to-PR workflow that reads Jira context directly, self-verifying UI loops with Claude Artifacts and visual checks, and Claude routines that collect feedback from Slack channels.',
-        audience: { count: '60', label: 'engineers' },
         gains: [
           { value: '86%', label: 'less handoff and setup time' },
           { value: '80–85%', label: 'less manual UI checking' },
@@ -209,7 +205,6 @@ export const productionHouses: ProductionHouse[] = [
         ],
         reshoot:
           'Rebuilt both UIs on 35+ reusable components, integrated 30+ REST APIs, and kept test coverage above 80%.',
-        audience: { count: '8K', label: 'customers' },
         gains: [
           { value: '42%', label: 'customer growth' },
           { value: '80%+', label: 'test coverage' },
@@ -226,7 +221,6 @@ export const productionHouses: ProductionHouse[] = [
           { stars: 2, quote: 'I always forget to hit record.' },
         ],
         reshoot: 'Built a Puppeteer bot that joins the Zoom meeting by itself and records the meeting and screen activity.',
-        audience: { count: '2K', label: 'meetings recorded' },
         gains: [{ value: '35%', label: 'increase in MRR' }],
       },
     ],

@@ -19,7 +19,6 @@ const nowShowing = house.movies.map((movie, index) => ({
   id: movie.id,
   number: String(index + 1).padStart(2, '0'),
   title: movie.title,
-  headline: movie.gains[0],
 }));
 ---
 
@@ -37,12 +36,6 @@ const nowShowing = house.movies.map((movie, index) => ({
             <li>
               <span class="studio__number">{movie.number}</span>
               <span class="studio__title">{movie.title}</span>
-              {movie.headline && (
-                <span class="studio__gain">
-                  ▲ {movie.headline.value}
-                  <span class="visually-hidden"> {movie.headline.label}</span>
-                </span>
-              )}
             </li>
           ))
         }
@@ -124,13 +117,6 @@ const nowShowing = house.movies.map((movie, index) => ({
     font-style: italic;
     font-size: 20px;
     color: var(--color-text);
-  }
-
-  .studio__gain {
-    font-family: var(--font-label);
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--color-accent);
   }
 
   /* Once open, the movie picker replaces the poster's list. */

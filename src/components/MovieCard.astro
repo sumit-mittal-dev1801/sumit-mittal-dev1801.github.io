@@ -48,12 +48,8 @@ const renderedReviews = movie.reviews.map((review) => ({
       <p class="movie__reshoot">{movie.reshoot}</p>
     </section>
 
-    <section class="movie__panel movie__panel--box-office" aria-label={`${movie.title} box office`}>
-      <p class="label label--accent">Box office</p>
-      <p class="movie__audience">
-        <span class="movie__audience-count">{movie.audience.count}</span>
-        <span class="movie__audience-label">{movie.audience.label}</span>
-      </p>
+    <section class="movie__panel movie__panel--results" aria-label={`${movie.title} results`}>
+      <p class="label label--accent">The results</p>
       <ul class="movie__gains">
         {
           movie.gains.map((gain) => (
@@ -127,7 +123,7 @@ const renderedReviews = movie.reviews.map((review) => ({
     font-size: 11px;
   }
 
-  .movie__panel--box-office {
+  .movie__panel--results {
     background: var(--color-surface-raised);
   }
 
@@ -165,29 +161,9 @@ const renderedReviews = movie.reviews.map((review) => ({
     color: var(--color-text-soft);
   }
 
-  .movie__audience {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-2);
-  }
-
-  .movie__audience-count {
-    font-family: var(--font-display);
-    font-size: 40px;
-    line-height: 1;
-    color: var(--color-accent);
-  }
-
-  .movie__audience-label {
-    font-size: 13px;
-    color: var(--color-text-muted);
-  }
-
   .movie__gains {
-    gap: 6px;
-    padding-top: 10px;
-    border-top: 1px solid var(--color-border);
-    font-size: 13px;
+    gap: var(--space-2);
+    font-size: 15px;
     line-height: 1.4;
     color: var(--color-text-soft);
   }

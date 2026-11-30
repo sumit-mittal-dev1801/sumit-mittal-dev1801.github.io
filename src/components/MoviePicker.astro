@@ -17,7 +17,6 @@ const tabs = movies.map((movie, index) => {
     tabId: `${id}-tab-${movie.id}`,
     panelId: `${id}-panel-${movie.id}`,
     isSelected,
-    headline: movie.gains[0],
   };
 });
 ---
@@ -38,7 +37,6 @@ const tabs = movies.map((movie, index) => {
         >
           <span class="picker__number">{String(tab.number).padStart(2, '0')}</span>
           <span class="picker__title">{tab.movie.title}</span>
-          {tab.headline && <span class="picker__gain">▲ {tab.headline.value}</span>}
         </button>
       ))
     }
@@ -115,7 +113,6 @@ const tabs = movies.map((movie, index) => {
   }
 
   .picker__number {
-    grid-row: span 2;
     font-family: var(--font-label);
     font-size: 12px;
     color: var(--color-text-muted);
@@ -126,13 +123,6 @@ const tabs = movies.map((movie, index) => {
     font-style: italic;
     font-size: 20px;
     line-height: 1.2;
-  }
-
-  .picker__gain {
-    font-family: var(--font-label);
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--color-accent);
   }
 
   .picker__stage {
