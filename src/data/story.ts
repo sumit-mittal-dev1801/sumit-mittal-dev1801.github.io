@@ -58,6 +58,13 @@ export const profile = {
   },
   filmSchool: 'IIT (BHU) Varanasi · B.Tech, Chemical Engineering · 2018–2022 · 9.19/10',
   posterTagline: 'He traded chemical reactors for React.',
+  // Extra-curriculars, as film-festival credits. Kashiyatra is IIT (BHU)'s annual cultural fest.
+  festivalCircuit: [
+    { role: 'Event Coordinator', festival: "Kashiyatra '20" },
+    { role: 'Event Advisor', festival: "Kashiyatra '22" },
+  ],
+  // Hobbies: what happens between takes.
+  betweenTakes: ['Poetry: writing my heart out in verse', 'Badminton', 'Fitness'],
   role: 'Software Development Engineer',
   experience: '4 years · 2 production houses',
   // From the resume. Film sets call the detailed props used in close-ups "hero props";

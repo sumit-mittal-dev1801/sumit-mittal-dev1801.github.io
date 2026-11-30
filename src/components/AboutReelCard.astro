@@ -54,6 +54,29 @@ const contactLinks = getContactLinks(profile);
       </dd>
     </div>
     <div class="sheet__row">
+      <dt class="label">Festival circuit</dt>
+      <dd>
+        <p class="sheet__caption">Behind the scenes at IIT (BHU)'s cultural fest</p>
+        <ul class="sheet__credits">
+          {
+            profile.festivalCircuit.map((credit) => (
+              <li>
+                <span class="sheet__credit-role">{credit.role}</span>
+                <span class="sheet__credit-festival">{credit.festival}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </dd>
+    </div>
+    <div class="sheet__row">
+      <dt class="label">Between takes</dt>
+      <dd>
+        <p class="sheet__caption">What I do when the cameras stop rolling</p>
+        <ul class="sheet__chips sheet__chips--quiet">{profile.betweenTakes.map((hobby) => <li>{hobby}</li>)}</ul>
+      </dd>
+    </div>
+    <div class="sheet__row">
       <dt class="label">Now filming</dt>
       <dd>
         <span class="sheet__sequel">My Story <i>II</i>: {sequel.title}</span>
@@ -154,6 +177,35 @@ const contactLinks = getContactLinks(profile);
     font-size: 14px;
     line-height: 1.5;
     color: var(--color-text-soft);
+  }
+
+  .sheet__credits {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .sheet__credits li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px var(--space-3);
+  }
+
+  .sheet__credit-role {
+    font-family: var(--font-display);
+    font-size: 19px;
+    color: var(--color-text);
+  }
+
+  .sheet__credit-festival {
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-accent);
   }
 
   .sheet__chips,
