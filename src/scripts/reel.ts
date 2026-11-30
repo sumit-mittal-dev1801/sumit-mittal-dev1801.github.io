@@ -1,4 +1,5 @@
 import { initReelGestures } from './reel-gestures';
+import { REEL_STEP_EVENT, requestProjectorRoll, type ReelStepDetail } from './crank';
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -72,6 +73,7 @@ export function initReel() {
 
   async function openCard(card: HTMLElement) {
     if (card === activeCard) return;
+    requestProjectorRoll();
     await animateLayoutChange(() => setActive(card));
     card.querySelector<HTMLElement>('.reel-card__title')?.focus({ preventScroll: true });
   }
@@ -84,9 +86,25 @@ export function initReel() {
     openButtonOf(card)?.focus({ preventScroll: true });
   }
 
+  // The distance from one card slot to the next, including the gap between them.
+  const cardStep = () => (cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : track!.clientWidth);
+
   function scrollTrack(direction: 1 | -1) {
-    const cardWidth = cards[0]?.getBoundingClientRect().width ?? track!.clientWidth;
-    track!.scrollBy({ left: direction * cardWidth, behavior: getScrollBehavior() });
+    track!.scrollBy({ left: direction * cardStep(), behavior: getScrollBehavior() });
+  }
+
+  // Moves exactly one card, wrapping from the last card back to the first (and the reverse).
+  function stepCard(direction: 1 | -1) {
+    const currentIndex = Math.round(track!.scrollLeft / cardStep());
+    const targetIndex = (currentIndex + direction + cards.length) % cards.length;
+    track!.scrollTo({ left: targetIndex * cardStep(), behavior: getScrollBehavior() });
+  }
+
+  function stepOpenCard(direction: 1 | -1) {
+    if (!activeCard) return;
+    const index = cards.indexOf(activeCard);
+    const target = cards[(index + direction + cards.length) % cards.length];
+    runCardChange(() => openCard(target));
   }
 
   initReelGestures({
@@ -96,9 +114,21 @@ export function initReel() {
     scrollBehavior: getScrollBehavior,
   });
 
+  // Home: close any open card and roll the strip back to the first card, without reloading.
+  async function goHome() {
+    if (activeCard) await collapseCard();
+    track!.scrollTo({ left: 0, behavior: getScrollBehavior() });
+  }
+
   // Listens on the whole page so the top bar arrows can drive the carousel too.
   page.addEventListener('click', (event) => {
     const target = event.target as HTMLElement;
+
+    if (target.closest('[data-home]')) {
+      event.preventDefault();
+      runCardChange(goHome);
+      return;
+    }
     const actionButton = target.closest<HTMLElement>('[data-action]');
     const card = target.closest<HTMLElement>('[data-reel-card]');
 
@@ -120,15 +150,26 @@ export function initReel() {
         return;
       }
       case 'scroll-prev':
-        scrollTrack(-1);
+        stepCard(-1);
         return;
       case 'scroll-next':
-        scrollTrack(1);
+        stepCard(1);
         return;
     }
 
-    // Clicking anywhere on a closed card opens it, except on links inside it.
-    if (card && card !== activeCard && !target.closest('a')) runCardChange(() => openCard(card));
+    // Clicking anywhere on a closed card opens it, except on links inside it or the empty space beside it.
+    const isOnCard = target.closest('.reel-card__inner') !== null;
+    if (card && isOnCard && card !== activeCard && !target.closest('a')) runCardChange(() => openCard(card));
+  });
+
+  // The projector crank asks for the next or previous card.
+  document.addEventListener(REEL_STEP_EVENT, (event) => {
+    const { direction } = (event as CustomEvent<ReelStepDetail>).detail;
+    if (activeCard) {
+      stepOpenCard(direction);
+      return;
+    }
+    stepCard(direction);
   });
 
   document.addEventListener('keydown', (event) => {
@@ -137,7 +178,7 @@ export function initReel() {
       return;
     }
     if (activeCard || isTypingTarget(document.activeElement)) return;
-    if (event.key === 'ArrowRight') scrollTrack(1);
-    if (event.key === 'ArrowLeft') scrollTrack(-1);
+    if (event.key === 'ArrowRight') stepCard(1);
+    if (event.key === 'ArrowLeft') stepCard(-1);
   });
 }

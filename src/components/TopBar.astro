@@ -7,7 +7,9 @@ const contactLinks = getContactLinks(profile);
 
 <header class="topbar">
   <div class="topbar__title">
-    <h1 id="page-title" class="topbar__brand" tabindex="-1">My Story</h1>
+    <h1 id="page-title" class="topbar__brand" tabindex="-1">
+      <a class="topbar__home" href="/" data-home>My Story</a>
+    </h1>
     <p class="topbar__credit">A {profile.name} film · Powered by {profile.poweredBy}</p>
   </div>
 
@@ -79,6 +81,15 @@ const contactLinks = getContactLinks(profile);
 
   .topbar__brand:focus {
     outline: none;
+  }
+
+  .topbar__home {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .topbar__home:hover {
+    color: var(--color-accent);
   }
 
   .topbar__credit {

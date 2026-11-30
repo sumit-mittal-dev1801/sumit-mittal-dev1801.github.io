@@ -72,7 +72,7 @@ export const productionHouses: ProductionHouse[] = [
     id: 'contentstack',
     title: 'Contentstack',
     years: '2025–2026',
-    role: 'Software Development Engineer 2',
+    role: 'Software Engineer 2',
     logline: 'AI products for content teams and brands, and the automation behind them.',
     movies: [
       {
@@ -232,14 +232,6 @@ export const originals: Original[] = [
     description:
       'For readers who hit a phrase they don’t understand and don’t want to leave the page. A browser extension that explains highlighted text using the page around it, with follow-up chat.',
     props: ['React', 'TypeScript', 'WXT', 'Browser Extension APIs', 'NestJS', 'Gemini'],
-  },
-  {
-    id: 'my-story',
-    status: 'In production',
-    title: 'My Story',
-    description:
-      'For anyone who wants to know who I am and what I’ve built. This portfolio, told as a movie and co-written with Claude.',
-    props: ['Astro', 'TypeScript', 'CSS', 'View Transitions API', 'Claude'],
   },
   {
     id: 'billmerge',

@@ -2,7 +2,8 @@
 import { endCredits, type ProductionHouse } from '../data/story';
 import { getCrewSummary } from '../utils/credits';
 import ReelCard from './ReelCard.astro';
-import MovieCard from './MovieCard.astro';
+import HouseCrewLine from './HouseCrewLine.astro';
+import MoviePicker from './MoviePicker.astro';
 
 interface Props {
   house: ProductionHouse;
@@ -12,132 +13,128 @@ interface Props {
 
 const { house, nextId, nextTitle } = Astro.props;
 
-const movieCountLabel = `${house.movies.length} ${house.movies.length === 1 ? 'movie' : 'movies'}`;
-const kicker = `Production house · ${house.years} · ${movieCountLabel}`;
+const kicker = `Production house · ${house.years}`;
 const crew = getCrewSummary(endCredits.find((group) => group.id === house.id));
-const coStarLabel = `${crew.coStarCount} ${crew.coStarCount === 1 ? 'co-star' : 'co-stars'}`;
+const nowShowing = house.movies.map((movie, index) => ({
+  id: movie.id,
+  number: String(index + 1).padStart(2, '0'),
+  title: movie.title,
+  headline: movie.gains[0],
+}));
 ---
 
 <ReelCard id={house.id} kicker={kicker} title={house.title} nextId={nextId} nextTitle={nextTitle}>
   <Fragment slot="summary">
-    <p class="house__role">Me starring as {house.role}</p>
-    <p class="house__logline">{house.logline}</p>
-    <ul class="house__movie-list" aria-label={`Movies from ${house.title}`}>
-      {house.movies.map((movie) => <li>{movie.title}</li>)}
-    </ul>
+    <p class="studio__presents">presents</p>
+    <p class="studio__billing">Me starring as <b>{house.role}</b></p>
+    <p class="studio__logline">{house.logline}</p>
+
+    <div class="studio__showing">
+      <p class="label">Now showing</p>
+      <ol class="studio__movies">
+        {
+          nowShowing.map((movie) => (
+            <li>
+              <span class="studio__number">{movie.number}</span>
+              <span class="studio__title">{movie.title}</span>
+              {movie.headline && (
+                <span class="studio__gain">
+                  ▲ {movie.headline.value}
+                  <span class="visually-hidden"> {movie.headline.label}</span>
+                </span>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
   </Fragment>
 
-  <div class="house__crew">
-    <p class="label">A {house.title} production</p>
-    <p class="house__crew-line">
-      {
-        crew.leads.map(({ role, person }) => (
-          <span class="house__crew-credit">
-            <span class="house__crew-role">{role}</span>{' '}
-            {person.linkedin ? (
-              <a href={person.linkedin} target="_blank" rel="noopener noreferrer">
-                {person.name}
-              </a>
-            ) : (
-              person.name
-            )}
-          </span>
-        ))
-      }
-      {crew.coStarCount > 0 && <span class="house__crew-credit">+ {coStarLabel}</span>}
-      <button class="house__crew-more" type="button" data-action="go" data-target="credits">Full credits</button>
-    </p>
-  </div>
-
-  {house.movies.map((movie, index) => <MovieCard movie={movie} number={index + 1} />)}
+  <HouseCrewLine houseTitle={house.title} crew={crew} />
+  <MoviePicker id={house.id} movies={house.movies} />
 </ReelCard>
 
 <style>
-  .house__role {
-    font-size: 16px;
-    color: var(--color-text-soft);
+  .studio__presents {
+    margin-top: calc(var(--space-2) * -1);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 20px;
+    color: var(--color-text-muted);
   }
 
-  .house__logline {
+  .studio__billing {
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    line-height: 1.8;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .studio__billing b {
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .studio__logline {
     font-family: var(--font-display);
     font-size: 20px;
     line-height: 1.4;
     color: var(--color-text-soft);
   }
 
-  .house__movie-list {
+  .studio__showing {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: var(--space-2);
-    margin-top: var(--space-2);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .studio__showing .label {
+    font-size: 11px;
+  }
+
+  .studio__movies {
+    display: flex;
+    flex-direction: column;
     padding: 0;
     list-style: none;
   }
 
-  .house__movie-list li {
-    padding: 6px 12px;
-    border: 1px solid var(--color-border);
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: 16px;
-    color: var(--color-text);
-  }
-
-  .house__crew {
+  .studio__movies li {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-5) 0;
-    border-top: 1px solid var(--color-border);
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: 6px 0;
     border-bottom: 1px solid var(--color-border);
-    text-align: center;
   }
 
-  .house__crew .label {
-    font-size: 12px;
-    letter-spacing: 0.4em;
-  }
-
-  .house__crew-line {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--space-2) var(--space-5);
-    font-family: var(--font-display);
-    font-size: 17px;
-    color: var(--color-text-soft);
-  }
-
-  .house__crew-line a {
-    color: var(--color-text);
-    text-underline-offset: 4px;
-    text-decoration-color: var(--color-border);
-  }
-
-  .house__crew-line a:hover {
-    color: var(--color-accent);
-  }
-
-  .house__crew-role {
+  .studio__number {
     font-family: var(--font-label);
     font-size: 12px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
     color: var(--color-text-muted);
   }
 
-  .house__crew-more {
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--color-accent);
-    font: inherit;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    cursor: pointer;
+  .studio__title {
+    flex: 1;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 20px;
+    color: var(--color-text);
   }
 
-  .house__crew-more:hover {
-    color: var(--color-accent-hover);
+  .studio__gain {
+    font-family: var(--font-label);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-accent);
+  }
+
+  /* Once open, the movie picker replaces the poster's list. */
+  :global(.reel-card.is-active) .studio__showing {
+    display: none;
   }
 </style>

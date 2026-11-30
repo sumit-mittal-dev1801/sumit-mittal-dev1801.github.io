@@ -4,6 +4,7 @@ import AboutReelCard from './AboutReelCard.astro';
 import HouseReelCard from './HouseReelCard.astro';
 import OriginalsReelCard from './OriginalsReelCard.astro';
 import CreditsReelCard from './CreditsReelCard.astro';
+import Projector from './Projector.astro';
 
 const ABOUT_CARD = { id: 'about', title: 'About me' };
 const ORIGINALS_CARD = { id: 'originals', title: 'Original Creations' };
@@ -28,7 +29,12 @@ const nextAfterCredits = nextCardOf(CREDITS_CARD.id);
 ---
 
 <section class="reel" data-reel aria-label="Now showing">
-  <ul class="reel__track" data-reel-track>
+  <div class="reel__projector">
+    <Projector />
+  </div>
+  <div class="reel__screen">
+    <div class="reel__beam" aria-hidden="true"></div>
+    <ul class="reel__track" data-reel-track>
     <AboutReelCard nextId={nextAfterAbout.id} nextTitle={nextAfterAbout.title} />
     {
       productionHouses.map((house) => {
@@ -43,7 +49,8 @@ const nextAfterCredits = nextCardOf(CREDITS_CARD.id);
       nextTitle={nextAfterOriginals.title}
     />
     <CreditsReelCard nextId={nextAfterCredits.id} nextTitle={nextAfterCredits.title} />
-  </ul>
+    </ul>
+  </div>
 </section>
 
 <script>
@@ -53,19 +60,148 @@ const nextAfterCredits = nextCardOf(CREDITS_CARD.id);
 </script>
 
 <style>
+  /*
+   * A full-height projector on the left casts its beam onto the screen on the right,
+   * where the film strip shows one card at a time.
+   */
   .reel {
+    display: flex;
     height: 100%;
   }
 
-  /* Positioned so absolutely placed children (screen-reader labels) stay clipped by the scroll area. */
+  /* The projector keeps its own 1:2 shape at full height, so its width follows the screen height. */
+  .reel__projector {
+    flex: 0 0 auto;
+    height: 100%;
+    padding: var(--space-4) 0 var(--space-4) var(--space-4);
+  }
+
+  .reel__screen {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+  }
+
+  /*
+   * A cone of warm light from the lens. Screen blending brightens what it falls on without hiding it,
+   * and blurring the clipped cone softens its edges the way real projector light spreads.
+   */
+  .reel__beam {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    filter: blur(14px);
+    mix-blend-mode: screen;
+    animation: beam-shimmer 2.4s linear infinite;
+    transition: opacity 0.3s ease;
+  }
+
+  /* Faint streaks drifting through the beam, like dust catching projector light. */
+  .reel__beam::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(0 46%, 100% 0, 100% 100%, 0 54%);
+    background: repeating-linear-gradient(
+      100deg,
+      transparent 0 60px,
+      rgb(255 244 214 / 0.06) 60px 90px,
+      transparent 90px 170px
+    );
+    background-size: 340px 100%;
+    animation: beam-drift 7s linear infinite;
+  }
+
+  .reel__beam::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(0 46%, 100% 0, 100% 100%, 0 54%);
+    background: linear-gradient(
+      90deg,
+      rgb(255 236 190 / 0.5) 0%,
+      rgb(255 236 190 / 0.22) 30%,
+      rgb(255 236 190 / 0.1) 70%,
+      rgb(255 236 190 / 0.05) 100%
+    );
+  }
+
+  .reel.is-expanded .reel__beam,
+  .reel.is-expanded .reel__beam::after {
+    opacity: 0.35;
+    animation: none;
+  }
+
+  /* Uneven steps so the light shimmers like a real lamp rather than pulsing on a beat. */
+  @keyframes beam-shimmer {
+    0% {
+      opacity: 1;
+    }
+    8% {
+      opacity: 0.86;
+    }
+    14% {
+      opacity: 0.97;
+    }
+    27% {
+      opacity: 0.8;
+    }
+    33% {
+      opacity: 0.95;
+    }
+    52% {
+      opacity: 0.84;
+    }
+    58% {
+      opacity: 1;
+    }
+    71% {
+      opacity: 0.88;
+    }
+    79% {
+      opacity: 0.96;
+    }
+    91% {
+      opacity: 0.82;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes beam-drift {
+    to {
+      background-position: 340px 0;
+    }
+  }
+
+  /*
+   * The track is a strip of film: a near-black band with sprocket holes along both edges,
+   * and the cards as frames between them. The holes use `local` attachment so they scroll with the cards.
+   * Positioned so absolutely placed children (screen-reader labels) stay clipped by the scroll area.
+   */
   .reel__track {
+    --sprocket-band: 30px;
+    --sprocket-hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='16'%3E%3Crect x='7' y='3' width='14' height='10' rx='2' fill='%23f2ede4' fill-opacity='0.85'/%3E%3C/svg%3E");
+
     position: relative;
     display: flex;
     gap: var(--space-5);
     height: 100%;
     margin: 0;
-    /* Extra room above and below so the hover lift and the shadows aren't clipped by the scroll area. */
-    padding: var(--space-5) var(--gutter) var(--space-6);
+    /* Room for the sprocket bands, plus space so the hover lift and shadows aren't clipped. */
+    padding: calc(var(--sprocket-band) + var(--space-3)) var(--gutter) calc(var(--sprocket-band) + var(--space-4));
+    border-block: 1px solid var(--color-border);
+    background-color: var(--color-film);
+    background-image: var(--sprocket-hole), var(--sprocket-hole);
+    background-repeat: repeat-x;
+    background-size: 28px 16px;
+    background-position:
+      0 7px,
+      0 calc(100% - 7px);
+    background-attachment: local, local;
     list-style: none;
     overflow-x: auto;
     overflow-y: hidden;
@@ -96,5 +232,25 @@ const nextAfterCredits = nextCardOf(CREDITS_CARD.id);
 
   .reel.is-expanded :global(.reel-card:not(.is-active)) {
     display: none;
+  }
+
+  /* Phones need every pixel for the cards: the projector hides and only a faint beam remains. */
+  @media (max-width: 640px) {
+    .reel__projector {
+      display: none;
+    }
+
+    .reel__beam {
+      opacity: 0.5;
+      animation: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reel__beam,
+    .reel__beam::after {
+      animation: none;
+      transition: none;
+    }
   }
 </style>

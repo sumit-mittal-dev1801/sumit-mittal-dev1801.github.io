@@ -1,0 +1,181 @@
+---
+import type { Movie } from '../data/story';
+import MovieCard from './MovieCard.astro';
+
+interface Props {
+  id: string;
+  movies: Movie[];
+}
+
+const { id, movies } = Astro.props;
+
+const tabs = movies.map((movie, index) => {
+  const isSelected = index === 0;
+  return {
+    movie,
+    number: index + 1,
+    tabId: `${id}-tab-${movie.id}`,
+    panelId: `${id}-panel-${movie.id}`,
+    isSelected,
+    headline: movie.gains[0],
+  };
+});
+---
+
+<div class="picker" data-tabs>
+  <div class="picker__list" role="tablist" aria-label="Movies" aria-orientation="vertical">
+    {
+      tabs.map((tab) => (
+        <button
+          id={tab.tabId}
+          class="picker__tab"
+          type="button"
+          role="tab"
+          aria-selected={tab.isSelected ? 'true' : 'false'}
+          aria-controls={tab.panelId}
+          tabindex={tab.isSelected ? 0 : -1}
+          data-tab
+        >
+          <span class="picker__number">{String(tab.number).padStart(2, '0')}</span>
+          <span class="picker__title">{tab.movie.title}</span>
+          {tab.headline && <span class="picker__gain">▲ {tab.headline.value}</span>}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="picker__stage">
+    {
+      tabs.map((tab) => (
+        <div
+          id={tab.panelId}
+          class="picker__panel"
+          role="tabpanel"
+          aria-labelledby={tab.tabId}
+          tabindex="0"
+          hidden={!tab.isSelected}
+          data-tab-panel
+        >
+          <MovieCard movie={tab.movie} number={tab.number} />
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import { initTabs } from '../scripts/tabs';
+
+  initTabs();
+</script>
+
+<style>
+  .picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5) var(--space-6);
+    align-items: flex-start;
+  }
+
+  .picker__list {
+    flex: 1 1 200px;
+    max-width: 260px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    position: sticky;
+    top: 0;
+  }
+
+  .picker__tab {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px var(--space-3);
+    align-items: baseline;
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    background: transparent;
+    color: var(--color-text-soft);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .picker__tab:hover {
+    border-color: var(--color-text-muted);
+  }
+
+  .picker__tab[aria-selected='true'] {
+    border-color: var(--color-accent);
+    background: rgb(226 179 84 / 0.08);
+    color: var(--color-text);
+  }
+
+  .picker__number {
+    grid-row: span 2;
+    font-family: var(--font-label);
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+
+  .picker__title {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 20px;
+    line-height: 1.2;
+  }
+
+  .picker__gain {
+    font-family: var(--font-label);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-accent);
+  }
+
+  .picker__stage {
+    flex: 999 1 480px;
+    min-width: 0;
+  }
+
+  .picker__panel:focus-visible {
+    outline-offset: 6px;
+  }
+
+  .picker__panel :global(.movie) {
+    padding-top: 0;
+    border-bottom: none;
+  }
+
+  /* Without JavaScript the tabs can't switch, so every movie is shown in full instead. */
+  :global(html:not(.js)) .picker__list {
+    display: none;
+  }
+
+  :global(html:not(.js)) .picker__panel[hidden] {
+    display: block;
+  }
+
+  /* On narrow cards the movie list becomes a row across the top. */
+  @media (max-width: 760px) {
+    .picker__list {
+      position: static;
+      flex-direction: row;
+      max-width: none;
+      overflow-x: auto;
+    }
+
+    .picker__tab {
+      flex: 0 0 auto;
+      width: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .picker__tab {
+      transition: none;
+    }
+  }
+</style>

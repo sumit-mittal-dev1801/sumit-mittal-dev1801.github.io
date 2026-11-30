@@ -1,0 +1,277 @@
+---
+// A tall vintage film projector facing right. Its lens sits at the vertical centre of the drawing,
+// so the beam drawn by Reel.astro starts level with it. The crank on its side turns the film:
+// drag it round, or click it, to show the next card.
+---
+
+<div class="projector" data-projector>
+  <svg class="projector__art" viewBox="0 0 320 640" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="projector-bulb" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fff6dc"></stop>
+        <stop offset="45%" stop-color="#f3d08a"></stop>
+        <stop offset="100%" stop-color="#e2b354" stop-opacity="0"></stop>
+      </radialGradient>
+    </defs>
+
+    <path class="projector__line" d="M98 150 L120 262 M226 118 L196 262"></path>
+
+    <g class="projector__reel projector__reel--back">
+      <g class="projector__reel-boost">
+        <circle class="projector__reel-disc" cx="226" cy="118" r="72"></circle>
+        <circle class="projector__reel-ring" cx="226" cy="118" r="46"></circle>
+        <path class="projector__spokes" d="M226 52 V96 M226 140 V184 M160 118 H204 M248 118 H292"></path>
+        <circle class="projector__hub" cx="226" cy="118" r="9"></circle>
+      </g>
+    </g>
+    <g class="projector__reel projector__reel--front">
+      <g class="projector__reel-boost">
+        <circle class="projector__reel-disc" cx="98" cy="150" r="84"></circle>
+        <circle class="projector__reel-ring" cx="98" cy="150" r="54"></circle>
+        <path class="projector__spokes" d="M98 72 V124 M98 176 V228 M20 150 H72 M124 150 H176"></path>
+        <circle class="projector__hub" cx="98" cy="150" r="10"></circle>
+      </g>
+    </g>
+
+    <rect class="projector__body" x="34" y="258" width="232" height="166" rx="16"></rect>
+    <rect class="projector__vent" x="150" y="380" width="96" height="6" rx="3"></rect>
+    <rect class="projector__vent" x="150" y="394" width="96" height="6" rx="3"></rect>
+    <rect class="projector__vent" x="150" y="408" width="70" height="6" rx="3"></rect>
+
+    <rect class="projector__barrel" x="266" y="296" width="40" height="48" rx="6"></rect>
+    <ellipse class="projector__glass" cx="308" cy="320" rx="7" ry="20"></ellipse>
+    <circle class="projector__glow" cx="312" cy="320" r="30" fill="url(#projector-bulb)"></circle>
+
+    <circle class="projector__crank-plate" cx="104" cy="338" r="40"></circle>
+    <g class="projector__crank">
+      <path class="projector__crank-arm" d="M104 338 L104 284"></path>
+      <circle class="projector__crank-knob" cx="104" cy="280" r="10"></circle>
+      <circle class="projector__crank-pivot" cx="104" cy="338" r="7"></circle>
+    </g>
+
+    <path class="projector__stand" d="M96 424 L64 600 M204 424 L236 600 M150 424 V588 M46 604 H254"></path>
+  </svg>
+
+  <button class="projector__crank-button" type="button" data-crank aria-label="Turn the crank to roll to the next card">
+    <span class="projector__crank-hint" aria-hidden="true">Turn me</span>
+  </button>
+</div>
+
+<script>
+  import { initCrank } from '../scripts/crank';
+
+  initCrank();
+</script>
+
+<style>
+  .projector {
+    --crank-angle: 0deg;
+
+    position: relative;
+    height: 100%;
+    aspect-ratio: 1 / 2;
+    color: var(--color-text-soft);
+  }
+
+  .projector__art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .projector__line,
+  .projector__stand {
+    fill: none;
+    stroke: var(--color-text-muted);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .projector__reel-disc,
+  .projector__body,
+  .projector__barrel {
+    fill: var(--color-surface-raised);
+    stroke: currentColor;
+    stroke-width: 3;
+  }
+
+  .projector__reel-ring {
+    fill: none;
+    stroke: var(--color-border);
+    stroke-width: 2;
+  }
+
+  .projector__spokes {
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .projector__hub,
+  .projector__crank-knob {
+    fill: var(--color-accent);
+  }
+
+  .projector__vent {
+    fill: var(--color-border);
+  }
+
+  .projector__glass {
+    fill: #fff6dc;
+  }
+
+  .projector__reel {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: projector-spin 8s linear infinite;
+  }
+
+  .projector__reel--front {
+    animation-duration: 6s;
+  }
+
+  /* While someone turns the crank the film runs faster. */
+  .projector.is-cranking .projector__reel {
+    animation-duration: 1.2s;
+  }
+
+  /*
+   * Loading a reel to play: an extra burst of spin layered on top of the steady rotation,
+   * fast at first and easing out, so the reels never jump.
+   */
+  .projector__reel-boost {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .projector.is-rolling .projector__reel-boost {
+    animation: reel-boost 1.6s cubic-bezier(0.15, 0.75, 0.3, 1);
+  }
+
+  .projector.is-rolling .projector__reel--back .projector__reel-boost {
+    animation-duration: 1.9s;
+  }
+
+  .projector.is-rolling .projector__glow {
+    animation: projector-flare 1.6s ease-out;
+  }
+
+  .projector__crank-plate {
+    fill: var(--color-surface);
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+
+  .projector__crank {
+    transform-box: view-box;
+    transform-origin: 104px 338px;
+    transform: rotate(var(--crank-angle));
+  }
+
+  .projector__crank-arm {
+    stroke: currentColor;
+    stroke-width: 6;
+    stroke-linecap: round;
+  }
+
+  .projector__crank-pivot {
+    fill: currentColor;
+  }
+
+  .projector__glow {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: projector-flicker 3.2s ease-in-out infinite;
+  }
+
+  /* An invisible button laid exactly over the drawn crank (its centre is at 104,338 of 320×640). */
+  .projector__crank-button {
+    position: absolute;
+    left: calc(104 / 320 * 100% - 17%);
+    top: calc(338 / 640 * 100% - 8.5%);
+    width: 34%;
+    aspect-ratio: 1;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .projector__crank-button:active {
+    cursor: grabbing;
+  }
+
+  .projector__crank-button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+
+  .projector__crank-hint {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translate(-50%, 8px);
+    white-space: nowrap;
+    font-family: var(--font-label);
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    animation: crank-hint 2.4s ease-in-out infinite;
+  }
+
+  @keyframes projector-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes projector-flicker {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.75;
+    }
+  }
+
+  @keyframes reel-boost {
+    to {
+      transform: rotate(720deg);
+    }
+  }
+
+  @keyframes projector-flare {
+    0% {
+      opacity: 0.6;
+      transform: scale(1);
+    }
+    25% {
+      opacity: 1;
+      transform: scale(1.35);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes crank-hint {
+    50% {
+      opacity: 0.45;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .projector__reel,
+    .projector__glow,
+    .projector__crank-hint,
+    .projector.is-rolling .projector__reel-boost,
+    .projector.is-rolling .projector__glow {
+      animation: none;
+    }
+  }
+</style>

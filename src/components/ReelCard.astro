@@ -37,7 +37,7 @@ const detailsId = `${id}-details`;
     </header>
 
     <button class="reel-card__open" type="button" data-action="open" aria-controls={detailsId} aria-expanded="false">
-      Open <span class="visually-hidden">{title}</span>
+      Watch <span class="visually-hidden">{title}</span>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path d="M9 6l6 6-6 6"></path>
       </svg>
@@ -50,16 +50,49 @@ const detailsId = `${id}-details`;
 </li>
 
 <style>
-  /* Tall poster-shaped cards that fill the screen height; long content scrolls inside the card. */
+  /*
+   * One card on screen at a time: each slot spans the whole film strip and centres a tall,
+   * poster-shaped card in it. Long content scrolls inside the card.
+   */
   .reel-card {
-    flex: 0 0 min(86vw, 440px);
+    flex: 0 0 100%;
     height: 100%;
     scroll-snap-align: center;
     display: flex;
+    justify-content: center;
+    gap: var(--space-5);
   }
 
+  /* Empty, lighter frames either side of the card so the strip reads like exposed film. */
+  .reel-card::before,
+  .reel-card::after {
+    content: '';
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    border: 1px solid rgb(242 237 228 / 0.1);
+    border-radius: var(--radius-card);
+    background: linear-gradient(180deg, rgb(242 237 228 / 0.07), rgb(242 237 228 / 0.035));
+  }
+
+  .reel-card.is-active::before,
+  .reel-card.is-active::after {
+    display: none;
+  }
+
+  /* Phones only have room for the card itself. */
+  @media (max-width: 640px) {
+    .reel-card::before,
+    .reel-card::after {
+      display: none;
+    }
+  }
+
+  /* The card claims its full width first; the empty frames beside it share whatever is left. */
   .reel-card__inner {
-    flex: 1;
+    flex: 0 1 480px;
+    min-width: 0;
+    max-width: 480px;
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
@@ -69,6 +102,7 @@ const detailsId = `${id}-details`;
     overscroll-behavior-y: contain;
     padding: clamp(24px, 4vw, 40px);
     border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
     background: var(--color-surface-raised);
     box-shadow: var(--shadow-card);
     cursor: pointer;
@@ -79,7 +113,7 @@ const detailsId = `${id}-details`;
   }
 
   .reel-card:not(.is-active) .reel-card__inner:hover {
-    border-color: var(--color-text-muted);
+    border-color: var(--color-accent);
     box-shadow: var(--shadow-card-raised);
     transform: translateY(-4px);
   }
@@ -163,6 +197,8 @@ const detailsId = `${id}-details`;
   }
 
   .reel-card.is-active .reel-card__inner {
+    flex: 1 1 auto;
+    max-width: none;
     box-shadow: var(--shadow-card-raised);
     border-color: var(--color-accent);
     cursor: auto;

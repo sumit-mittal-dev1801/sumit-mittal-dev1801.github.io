@@ -12,10 +12,7 @@ interface ReelGestureOptions {
   scrollBehavior: () => ScrollBehavior;
 }
 
-function canScrollVertically(element: Element, deltaY: number) {
-  if (deltaY > 0) return element.scrollTop + element.clientHeight < element.scrollHeight - 1;
-  return element.scrollTop > 0;
-}
+const hasScrollableContent = (element: Element) => element.scrollHeight > element.clientHeight + 1;
 
 function snapToNearestCard(track: HTMLElement, behavior: ScrollBehavior) {
   const trackCenter = track.getBoundingClientRect().left + track.clientWidth / 2;
@@ -31,7 +28,8 @@ function snapToNearestCard(track: HTMLElement, behavior: ScrollBehavior) {
   nearest.card?.scrollIntoView({ behavior, block: 'nearest', inline: 'center' });
 }
 
-// One wheel gesture moves one card; a card whose own content can still scroll keeps the wheel.
+// One wheel gesture moves one card. Over a card with its own scrollable content the wheel only
+// ever scrolls that card, even at its top or bottom, so reading never jumps to another card.
 function enableWheelPaging({ track, isExpanded, scrollTrack }: ReelGestureOptions) {
   let lockedUntil = 0;
 
@@ -40,7 +38,7 @@ function enableWheelPaging({ track, isExpanded, scrollTrack }: ReelGestureOption
     (event) => {
       if (isExpanded() || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
       const cardContent = (event.target as Element).closest('.reel-card__inner');
-      if (cardContent && canScrollVertically(cardContent, event.deltaY)) return;
+      if (cardContent && hasScrollableContent(cardContent)) return;
 
       event.preventDefault();
       const now = performance.now();
