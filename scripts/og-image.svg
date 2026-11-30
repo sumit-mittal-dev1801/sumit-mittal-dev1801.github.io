@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffecbe" stop-opacity="0.45"/>
+      <stop offset="0.4" stop-color="#ffecbe" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#ffecbe" stop-opacity="0.04"/>
+    </linearGradient>
+    <radialGradient id="lamp" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff6dc"/>
+      <stop offset="0.45" stop-color="#f3d08a"/>
+      <stop offset="1" stop-color="#e2b354" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="sprockets" width="40" height="22" patternUnits="userSpaceOnUse">
+      <rect x="10" y="5" width="20" height="12" rx="3" fill="#f2ede4" fill-opacity="0.85"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="#0b0a09"/>
+
+  <!-- Film strip edges -->
+  <rect y="0" width="1200" height="44" fill="#050404"/>
+  <rect y="11" width="1200" height="22" fill="url(#sprockets)"/>
+  <rect y="586" width="1200" height="44" fill="#050404"/>
+  <rect y="597" width="1200" height="22" fill="url(#sprockets)"/>
+
+  <!-- Projector beam -->
+  <polygon points="150,300 1200,60 1200,570 150,330" fill="url(#beam)"/>
+
+  <!-- Projector -->
+  <g fill="none" stroke="#d9d1c4" stroke-width="4" stroke-linecap="round">
+    <circle cx="70" cy="190" r="44" fill="#15120f"/>
+    <circle cx="140" cy="170" r="38" fill="#15120f"/>
+    <path d="M70 150 V230 M30 190 H110 M140 136 V204 M106 170 H174"/>
+    <rect x="34" y="250" width="116" height="80" rx="10" fill="#15120f"/>
+    <rect x="150" y="296" width="22" height="38" rx="4" fill="#110f0d"/>
+    <path d="M60 330 L44 420 M124 330 L140 420 M92 330 V412 M34 424 H150"/>
+  </g>
+  <circle cx="70" cy="190" r="7" fill="#e2b354"/>
+  <circle cx="140" cy="170" r="6" fill="#e2b354"/>
+  <circle cx="176" cy="315" r="34" fill="url(#lamp)"/>
+
+  <!-- Title card -->
+  <text x="330" y="190" font-family="Arial, Helvetica, sans-serif" font-size="22" letter-spacing="7" fill="#e2b354">SUMIT MITTAL PRESENTS</text>
+  <text x="322" y="330" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="150" fill="#f2ede4">My Story</text>
+  <text x="330" y="398" font-family="Georgia, 'Times New Roman', serif" font-size="30" fill="#d9d1c4">A chemical engineer from IIT (BHU) who became a</text>
+  <text x="330" y="438" font-family="Georgia, 'Times New Roman', serif" font-size="30" fill="#d9d1c4">software engineer, building AI products and their UIs.</text>
+  <text x="330" y="520" font-family="Arial, Helvetica, sans-serif" font-size="17" letter-spacing="2.5" fill="#b8ae9f">A PORTFOLIO TOLD AS A MOVIE  ·  SUMIT-MITTAL-DEV1801.GITHUB.IO</text>
+</svg>

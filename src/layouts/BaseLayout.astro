@@ -7,6 +7,14 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+
+// Link previews (LinkedIn, WhatsApp, Slack, X) need absolute URLs, so these are built from `site` in astro.config.mjs.
+const OG_IMAGE_PATH = '/og-image.png';
+const OG_IMAGE_WIDTH = '1200';
+const OG_IMAGE_HEIGHT = '630';
+const OG_IMAGE_ALT = 'My Story — a portfolio told as a movie, with a film projector lighting the title.';
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const imageUrl = new URL(OG_IMAGE_PATH, Astro.site).href;
 ---
 
 <html lang="en">
@@ -15,6 +23,23 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={pageUrl} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="My Story" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content={OG_IMAGE_WIDTH} />
+    <meta property="og:image:height" content={OG_IMAGE_HEIGHT} />
+    <meta property="og:image:alt" content={OG_IMAGE_ALT} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={OG_IMAGE_ALT} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
