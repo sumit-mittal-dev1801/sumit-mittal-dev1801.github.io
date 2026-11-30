@@ -36,6 +36,7 @@ export const departmentByProp: Record<string, DepartmentId> = {
   Redis: 'behindTheScenes',
   'REST APIs': 'behindTheScenes',
   Zod: 'behindTheScenes',
+  MMKV: 'behindTheScenes',
 
   Mastra: 'specialEffects',
   OpenRouter: 'specialEffects',
@@ -50,8 +51,11 @@ export const departmentByProp: Record<string, DepartmentId> = {
   Vitest: 'testScreenings',
   'React Testing Library': 'testScreenings',
   Playwright: 'testScreenings',
+  Jest: 'testScreenings',
+  'React Native Testing Library': 'testScreenings',
 
   TypeScript: 'rigging',
+  Kotlin: 'rigging',
   Vite: 'rigging',
   WXT: 'rigging',
   'React Profiler': 'rigging',
@@ -63,5 +67,8 @@ export const departmentByProp: Record<string, DepartmentId> = {
   Slack: 'onLocation',
   Zoom: 'onLocation',
   Splitwise: 'onLocation',
+  'Android overlay window': 'onLocation',
+  'Android foreground service': 'onLocation',
+  Clipboard: 'onLocation',
   'Browser Extension APIs': 'onLocation',
 };

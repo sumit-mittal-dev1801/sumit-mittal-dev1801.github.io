@@ -252,6 +252,28 @@ export const originals: Original[] = [
       'Splitwise',
     ],
   },
+  {
+    // "Snippet Bubble" is a working title until the app has a name.
+    id: 'snippet-bubble',
+    status: 'Coming soon',
+    title: 'Snippet Bubble',
+    description:
+      'Asking for referrals on LinkedIn, every accepted request meant digging my follow-up message out of an old chat or WhatsApp and switching apps to copy it. Snippet Bubble keeps saved messages and templates in a bubble on the edge of the phone screen, so the right text is one tap away without ever leaving LinkedIn.',
+    // Planned stack: the floating bubble needs a native Android overlay, so Expo runs with a custom dev build.
+    props: [
+      'React Native',
+      'Expo',
+      'Zustand',
+      'MMKV',
+      'TypeScript',
+      'Kotlin',
+      'Android overlay window',
+      'Android foreground service',
+      'Clipboard',
+      'Jest',
+      'React Native Testing Library',
+    ],
+  },
 ];
 
 export interface CreditPerson {
